@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал приёмки товаров</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .journal-container{max-width:1400px;margin:0 auto;padding:20px}
+        .header-section{background:linear-gradient(135deg,#8B5CF6,#7C3AED);border-radius:12px;padding:24px;margin-bottom:24px;color:white}
+        .header-section h1{font-size:28px;font-weight:700;margin:0;display:flex;align-items:center;gap:12px}
+        .header-section .subtitle{opacity:0.9;margin-top:8px;font-size:16px}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+        .stat-card{background:#121417;border-radius:12px;padding:20px;border:1px solid #2A2F39;text-align:center}
+        .stat-card .icon{font-size:24px;margin-bottom:8px;color:#8B5CF6}
+        .stat-card .value{font-size:24px;font-weight:700;color:#E5E7EB;margin:4px 0}
+        .stat-card .label{font-size:14px;color:#9AA4B2;text-transform:uppercase;letter-spacing:0.5px}
+        .section-card{background:#121417;border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid #2A2F39}
+        .section-card h3{color:#E5E7EB;margin-bottom:16px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+        .section-card h4{color:#C9D1D9;margin:16px 0 12px 0;font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
+        .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:end}
+        .toolbar-group{display:flex;flex-direction:column;gap:6px}
+        .toolbar-group label{font-size:12px;color:#9AA4B2;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+        .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+        .quick-btn{padding:8px 16px;border-radius:20px;border:1px solid #2A2F39;background:#0F1216;color:#E5E7EB;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px}
+        .quick-btn:hover{background:#1A1D23;border-color:#8B5CF6}
+        .quick-btn.active{background:#8B5CF6;border-color:#8B5CF6;color:white}
+        .table{width:100%;border-collapse:separate;border-spacing:0}
+        .table thead{background:#0F1216}
+        .table thead th{font-weight:600;text-align:left;color:#C9D1D9;padding:16px 12px;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #2A2F39}
+        .table tbody tr{background:#121417;border-bottom:1px solid #1A1D23;transition:background 0.2s}
+        .table tbody tr:hover{background:#1A1D23}
+        .table tbody td{padding:12px;color:#E5E7EB;font-size:14px}
+        .chip{padding:6px 12px;border-radius:16px;background:#101317;border:1px solid #2A2F39;color:#E5E7EB;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+        .chip.positive{background:rgba(34,197,94,0.1);color:#22C55E;border-color:rgba(34,197,94,0.2)}
+        .chip.warning{background:rgba(255,176,32,0.1);color:#FFB020;border-color:rgba(255,176,32,0.2)}
+        .chip.danger{background:rgba(239,68,68,0.1);color:#EF4444;border-color:rgba(239,68,68,0.2)}
+        .actions{display:flex;gap:6px}
+        .btn-icon{padding:8px;border-radius:8px;border:1px solid #2A2F39;background:#0F1216;color:#E5E7EB;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;width:36px;height:36px}
+        .btn-icon:hover{background:#1A1D23;border-color:#8B5CF6}
+        .btn-icon.danger:hover{background:#EF4444;border-color:#EF4444;color:white}
+        .input-inline{width:100%;padding:6px 8px;border:1px solid #2A2F39;border-radius:6px;background:#0F1216;color:#E5E7EB;font-size:13px}
+        .input-inline:focus{outline:none;border-color:#8B5CF6;box-shadow:0 0 0 2px rgba(139,92,246,0.1)}
+        .empty-state{text-align:center;padding:60px 20px;color:#9AA4B2}
+        .empty-state i{font-size:48px;margin-bottom:16px;opacity:0.5}
+        .empty-state h3{font-size:18px;margin-bottom:8px;color:#C9D1D9}
+        .empty-state p{font-size:14px;line-height:1.5}
+        .status-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;font-size:12px;font-weight:500}
+        .status-ok{background:rgba(34,197,94,0.1);color:#22C55E;border:1px solid rgba(34,197,94,0.2)}
+        .status-warning{background:rgba(255,176,32,0.1);color:#FFB020;border:1px solid rgba(255,176,32,0.2)}
+        .status-error{background:rgba(239,68,68,0.1);color:#EF4444;border:1px solid rgba(239,68,68,0.2)}
+        .back-btn{transition:all 0.2s ease;cursor:pointer}
+        .back-btn:hover{background:rgba(255,255,255,0.2) !important;border-color:rgba(255,255,255,0.3) !important;transform:translateX(-2px)}
+        @media (max-width: 768px) {
+            .toolbar{flex-direction:column;align-items:stretch}
+            .quick-actions{justify-content:center}
+            .table{overflow-x:auto}
+            .actions{flex-direction:column}
+        }
+    </style>
+</head>
+<body>
+    <div class="journal-container">
+        <!-- Заголовок -->
+        <div class="header-section">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary back-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white;">
+                    <i class="fas fa-arrow-left"></i> Назад
+                </button>
+                <h1 style="margin: 0;"><i class="fas fa-clipboard-check"></i> Журнал приёмки товаров</h1>
+                </div>
+            <div class="subtitle">Управление поставками, инвентарём и учётом товаров</div>
+            </div>
+
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-list"></i></div>
+                <div class="value" id="totalRecords">0</div>
+                <div class="label">Всего записей</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-boxes"></i></div>
+                <div class="value" id="uniqueItems">0</div>
+                <div class="label">Уникальных товаров</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="value" id="todayRecords">0</div>
+                <div class="label">Сегодня</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-warehouse"></i></div>
+                <div class="value" id="inventoryItems">0</div>
+                <div class="label">В инвентаре</div>
+            </div>
+        </div>
+
+        <!-- Добавление записей -->
+        <div class="section-card">
+            <h3><i class="fas fa-plus-circle"></i> Добавление поставки</h3>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Дата</label>
+                    <input id="jDate" type="date" class="input-field" style="width:180px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Товар</label>
+                    <input id="jItem" type="text" class="input-field" placeholder="Название товара" style="width:280px" list="itemSuggestions">
+                <datalist id="itemSuggestions"></datalist>
+                </div>
+                <div class="toolbar-group">
+                    <label>Количество</label>
+                    <input id="jQty" type="number" class="input-field" placeholder="0" style="width:140px" min="0" step="0.1">
+                </div>
+                <div class="toolbar-group">
+                    <label>Цена (₽)</label>
+                    <input id="jPrice" type="number" class="input-field" placeholder="0" style="width:120px" min="0" step="0.01">
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <div style="display:flex;gap:8px">
+                        <button id="addRecordBtn" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Добавить
+                        </button>
+                        <button id="quickAddBtn" class="btn btn-secondary" title="Быстрое добавление (Enter)">
+                            <i class="fas fa-bolt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <!-- Фильтры и поиск -->
+        <div class="section-card">
+            <h3><i class="fas fa-search"></i> Поиск и фильтры</h3>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Поиск</label>
+                    <input id="filterText" type="text" class="input-field" placeholder="Поиск по товару..." style="width:300px">
+                </div>
+                <div class="toolbar-group">
+                    <label>С даты</label>
+                    <input id="filterFrom" type="date" class="input-field" style="width:160px">
+                </div>
+                <div class="toolbar-group">
+                    <label>По дату</label>
+                    <input id="filterTo" type="date" class="input-field" style="width:160px">
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <button id="clearFilters" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Сбросить
+                    </button>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-btn" id="filterToday">
+                    <i class="fas fa-calendar-day"></i> Сегодня
+                </button>
+                <button class="quick-btn" id="filterYesterday">
+                    <i class="fas fa-calendar-minus"></i> Вчера
+                </button>
+                <button class="quick-btn" id="filterWeek">
+                    <i class="fas fa-calendar-week"></i> Неделя
+                </button>
+                <button class="quick-btn" id="filterMonth">
+                    <i class="fas fa-calendar-alt"></i> Месяц
+                </button>
+            </div>
+            </div>
+
+        <!-- Журнал записей -->
+        <div class="section-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h3><i class="fas fa-list-alt"></i> Журнал поставок</h3>
+                <div style="display:flex;gap:8px">
+                    <a class="btn btn-secondary" href="index.html">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </a>
+                    <button id="exportBtn" class="btn btn-primary">
+                        <i class="fas fa-file-csv"></i> Экспорт CSV
+                    </button>
+                </div>
+            </div>
+            <div class="list-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar"></i> Дата</th>
+                            <th><i class="fas fa-box"></i> Товар</th>
+                            <th><i class="fas fa-hashtag"></i> Количество</th>
+                            <th><i class="fas fa-ruble-sign"></i> Цена</th>
+                            <th><i class="fas fa-cogs"></i> Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="journalBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Инвентарь -->
+        <div class="section-card">
+            <h3><i class="fas fa-warehouse"></i> Управление инвентарём</h3>
+            <div class="toolbar">
+                <button id="addInventoryItem" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Добавить товар
+                </button>
+                <button id="importInventoryPrev" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Остатки с прошлого месяца
+                </button>
+            </div>
+
+            <h4><i class="fas fa-plus-square"></i> Добавление товара в инвентарь</h4>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Название товара</label>
+                    <input id="invName" class="input-field" placeholder="Введите название" style="width:220px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Остаток на начало</label>
+                    <input id="invOpening" type="number" class="input-field" placeholder="0" style="width:160px" min="0">
+                </div>
+                <div class="toolbar-group">
+                    <label>Холодильник</label>
+                    <input id="invFridge" type="number" class="input-field" placeholder="0" style="width:140px" min="0">
+                </div>
+                <div class="toolbar-group">
+                    <label>Склад</label>
+                    <input id="invStock" type="number" class="input-field" placeholder="0" style="width:140px" min="0">
+                </div>
+                <div class="toolbar-group">
+                    <label>Мин. остаток</label>
+                    <input id="invMin" type="number" class="input-field" placeholder="0" style="width:140px" min="0">
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <button id="saveInventoryLine" class="btn btn-success">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </div>
+
+            <h4><i class="fas fa-table"></i> Таблица инвентаря</h4>
+            <div style="margin-bottom: 16px; padding: 12px; background: #0F1216; border-radius: 8px; border: 1px solid #2A2F39; font-size: 12px; color: #9AA4B2;">
+                <strong><i class="fas fa-info-circle"></i> Логика расчета:</strong><br>
+                • <strong>Ожидаемый остаток</strong> = Начало + Поступило - Списано - Выдачи - Продано<br>
+                • <strong>Фактический остаток</strong> = Холодильник + Склад<br>
+                • <strong>Разница</strong> = Фактический - Ожидаемый (зелёный = излишек, красный = недостача)<br>
+                • <strong>Не хватает до мин.</strong> = Минимальный остаток - Фактический остаток
+            </div>
+            <div class="list-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-box"></i> Товар</th>
+                            <th><i class="fas fa-play"></i> Начало</th>
+                            <th><i class="fas fa-snowflake"></i> Холодильник</th>
+                            <th><i class="fas fa-warehouse"></i> Склад</th>
+                            <th><i class="fas fa-exclamation-triangle"></i> Мин. остаток</th>
+                            <th><i class="fas fa-arrow-down"></i> Поступило</th>
+                            <th><i class="fas fa-minus"></i> Списано</th>
+                            <th title="Напитки для админов в дневную смену (1 в день)"><i class="fas fa-sun"></i> День</th>
+                            <th title="Напитки для админов в ночную смену (1 в ночь)"><i class="fas fa-moon"></i> Ночь</th>
+                            <th><i class="fas fa-shopping-cart"></i> Продано</th>
+                            <th><i class="fas fa-chart-line"></i> Ожидаемый</th>
+                            <th><i class="fas fa-exclamation-triangle"></i> Не хватает до мин.</th>
+                            <th><i class="fas fa-calculator"></i> Разница</th>
+                            <th><i class="fas fa-check-circle"></i> Осталось</th>
+                            <th><i class="fas fa-cogs"></i> Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
+
+            <h4><i class="fas fa-exchange-alt"></i> Операции с инвентарём</h4>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Дата</label>
+                    <input id="opDate" type="date" class="input-field" style="width:160px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Товар</label>
+                    <input id="opItem" class="input-field" placeholder="Выберите товар" style="width:220px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Количество</label>
+                    <input id="opQty" type="number" class="input-field" placeholder="0" style="width:140px" min="0" step="0.1">
+                </div>
+                <div class="toolbar-group">
+                    <label>Тип операции</label>
+                    <select id="opType" class="input-field" style="width:180px">
+                        <option value="supply">📦 Поставка</option>
+                        <option value="writeoff">❌ Списание</option>
+                        <option value="give_day">☀️ Выдача (день)</option>
+                        <option value="give_night">🌙 Выдача (ночь)</option>
+                        <option value="sold">🛒 Продано</option>
+                </select>
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <button id="applyOp" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Добавить
+                    </button>
+                </div>
+            </div>
+            <div style="margin-top: 12px; padding: 12px; background: #0F1216; border-radius: 8px; border: 1px solid #2A2F39; font-size: 12px; color: #9AA4B2;">
+                <strong><i class="fas fa-info-circle"></i> Пояснения:</strong><br>
+                    • <strong>День (выдачи)</strong> - напитки для админов в дневную смену (1 в день)<br>
+                    • <strong>Ночь (выдачи)</strong> - напитки для админов в ночную смену (1 в ночь)<br>
+                    • Автоматически учитываются при закрытии смены
+            </div>
+        </div>
+
+        <!-- Движение по сменам (сетка) -->
+        <div class="section-card">
+            <h3><i class="fas fa-calendar-week"></i> Движение по сменам</h3>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Начальная дата</label>
+                    <input id="gridStart" type="date" class="input-field" style="width:180px">
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <button id="gridRefresh" class="btn btn-secondary">
+                        <i class="fas fa-sync"></i> Обновить
+                    </button>
+                </div>
+            </div>
+            <div class="list-container">
+                <table class="table">
+                    <thead id="gridHead"></thead>
+                    <tbody id="gridBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Поставки по датам -->
+        <div class="section-card">
+            <h3><i class="fas fa-chart-line"></i> Поставки по датам</h3>
+            <div class="list-container">
+                <table class="table">
+                    <thead id="supHead"></thead>
+                    <tbody id="supBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Остатки с прошлого месяца -->
+        <div class="section-card">
+            <h3><i class="fas fa-history"></i> Остатки с прошлого месяца</h3>
+            <div class="toolbar">
+                <button id="importPrevMonth" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Импортировать остатки
+                </button>
+                <button id="exportPrevMonth" class="btn btn-secondary">
+                    <i class="fas fa-file-csv"></i> Экспорт CSV
+                </button>
+            </div>
+            <div class="list-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-box"></i> Товар</th>
+                            <th><i class="fas fa-snowflake"></i> Холодильник</th>
+                            <th><i class="fas fa-warehouse"></i> Склад</th>
+                            <th><i class="fas fa-calculator"></i> Общий остаток</th>
+                            <th><i class="fas fa-cogs"></i> Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prevMonthBody"></tbody>
+                </table>
+            </div>
+            <h4><i class="fas fa-plus-circle"></i> Добавить остаток</h4>
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <label>Название товара</label>
+                    <input id="prevItemName" type="text" placeholder="Введите название" class="input-field" style="width:250px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Холодильник</label>
+                    <input id="prevFridge" type="number" placeholder="0" class="input-field" min="0" style="width:140px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Склад</label>
+                    <input id="prevStock" type="number" placeholder="0" class="input-field" min="0" style="width:140px">
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <button id="addPrevMonth" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Добавить
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Календарь напитков -->
+        <div class="section-card">
+            <h3><i class="fas fa-calendar-alt"></i> Календарь напитков (день/ночь)</h3>
+            <div class="toolbar">
+                <button id="prevMonth" class="btn btn-secondary">
+                    <i class="fas fa-chevron-left"></i> Пред. месяц
+                </button>
+                <span id="calTitle" class="chip" style="margin:0 16px;padding:8px 16px"></span>
+                <button id="nextMonth" class="btn btn-secondary">
+                    След. месяц <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="toolbar" style="margin-bottom: 16px;">
+                <div class="toolbar-group">
+                    <label>Добавить напиток в календарь</label>
+                    <input id="newDrinkName" type="text" class="input-field" placeholder="Название напитка (Enter для добавления)" style="width:250px">
+                </div>
+                <div class="toolbar-group">
+                    <label>Удалить напиток</label>
+                    <select id="drinkToDelete" class="input-field" style="width:200px">
+                        <option value="">Выберите напиток для удаления</option>
+                    </select>
+                </div>
+                <div class="toolbar-group">
+                    <label>&nbsp;</label>
+                    <div style="display:flex;gap:8px">
+                        <button id="addDrinkBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Добавить
+                        </button>
+                        <button id="deleteDrinkBtn" class="btn" style="background:#EF4444;color:#fff;border-color:#EF4444">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-bottom: 12px; padding: 8px; background: #0F1216; border-radius: 6px; border: 1px solid #2A2F39; font-size: 12px; color: #9AA4B2;">
+                <i class="fas fa-info-circle"></i> <strong>Подсказка:</strong> Добавленные напитки появятся в выпадающих списках "День" и "Ночь" для каждого числа месяца. Для удаления выберите напиток из списка и нажмите "Удалить".
+            </div>
+            <div class="list-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar-day"></i> Число</th>
+                            <th><i class="fas fa-sun"></i> Напиток (день)</th>
+                            <th><i class="fas fa-moon"></i> Напиток (ночь)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drinkBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Мини-остатки -->
+        <div class="section-card">
+            <h3><i class="fas fa-boxes"></i> Текущие остатки</h3>
+            <div class="list-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-box"></i> Товар</th>
+                            <th><i class="fas fa-hashtag"></i> Остатки</th>
+                        </tr>
+                    </thead>
+                    <tbody id="miniStockBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'acceptanceJournal';
+        const INV_KEY = 'inventoryV1';
+        const INV_OPS_KEY = 'inventoryOpsV1';
+        const DRINK_CAL_KEY = 'drinkCalendarV1';
+        const PREV_MONTH_KEY = 'inventoryPrevMonthV1';
+        let journal = [];
+        let inventory = []; // {name, opening, fridge, stock, min, price, incoming, writeoff, give_day, give_night, sold, lost}
+        let invOps = [];
+        let prevMonthBalances = []; // {name, fridge, stock, total}
+        let calYear, calMonth; // 0-based month
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Проверяем авторизацию клуба
+            checkClubAuthorization();
+            
+            load(); loadInventory();
+            render();
+            renderInventory();
+            updateItemSuggestions();
+            updateStats();
+            renderMiniStock();
+            initGrid();
+            document.getElementById('addRecordBtn').addEventListener('click', addRecord);
+            document.getElementById('quickAddBtn').addEventListener('click', addRecord);
+            document.getElementById('filterText').addEventListener('input', render);
+            document.getElementById('filterFrom').addEventListener('change', render);
+            document.getElementById('filterTo').addEventListener('change', render);
+            document.getElementById('clearFilters').addEventListener('click', clearFilters);
+            document.getElementById('exportBtn').addEventListener('click', exportCsv);
+            
+            // Быстрые фильтры
+            document.getElementById('filterToday').addEventListener('click', ()=>setQuickFilter('today'));
+            document.getElementById('filterYesterday').addEventListener('click', ()=>setQuickFilter('yesterday'));
+            document.getElementById('filterWeek').addEventListener('click', ()=>setQuickFilter('week'));
+            document.getElementById('filterMonth').addEventListener('click', ()=>setQuickFilter('month'));
+
+            // Горячие клавиши
+            document.addEventListener('keydown', (e)=>{
+                if(e.key === 'Enter' && (e.target.id === 'jItem' || e.target.id === 'jQty')){
+                    e.preventDefault();
+                    addRecord();
+                }
+                if(e.key === 'Enter' && e.target.id === 'newDrinkName'){
+                    e.preventDefault();
+                    addDrinkToSystem();
+                }
+                if(e.key === 'Escape'){
+                    clearForm();
+                    document.getElementById('jItem').focus();
+                }
+            });
+
+            // Автофокус на поле товара при загрузке
+            document.getElementById('jItem').focus();
+
+            // inventory handlers
+            document.getElementById('saveInventoryLine').addEventListener('click', saveInventoryLine);
+            document.getElementById('addInventoryItem').addEventListener('click', ()=>{
+                document.getElementById('invName').value='';
+                document.getElementById('invOpening').value='';
+                document.getElementById('invFridge').value='';
+                document.getElementById('invStock').value='';
+                document.getElementById('invMin').value='';
+            });
+            document.getElementById('applyOp').addEventListener('click', ()=>{ applyInventoryOperation(); renderMiniStock(); });
+            document.getElementById('importInventoryPrev').addEventListener('click', importPrevMonth);
+            document.getElementById('gridRefresh').addEventListener('click', ()=> initGrid());
+
+            // Поставки матрица и календарь
+            renderSuppliesMatrix();
+            initCalendar();
+            document.getElementById('prevMonth').addEventListener('click', ()=>{ shiftMonth(-1); });
+            document.getElementById('nextMonth').addEventListener('click', ()=>{ shiftMonth(1); });
+
+            // Остатки с прошлого месяца
+            loadPrevMonthBalances();
+            renderPrevMonthBalances();
+            document.getElementById('addPrevMonth').addEventListener('click', addPrevMonthBalance);
+            document.getElementById('exportPrevMonth').addEventListener('click', exportPrevMonthCsv);
+            
+            // Добавление и удаление напитков
+            document.getElementById('addDrinkBtn').addEventListener('click', addDrinkToSystem);
+            document.getElementById('deleteDrinkBtn').addEventListener('click', deleteDrinkFromSystem);
+            
+            // Автосохранение
+            setupJournalAutoSave();
+        });
+
+        function addRecord(){
+            const date = document.getElementById('jDate').value || new Date().toISOString().slice(0,10);
+            const item = document.getElementById('jItem').value.trim();
+            const qty = parseFloat(document.getElementById('jQty').value) || 0;
+            const price = parseFloat(document.getElementById('jPrice').value) || 0;
+            
+            // Улучшенная валидация
+            if(!item){
+                alert('Введите название товара');
+                document.getElementById('jItem').focus();
+                return;
+            }
+            if(qty <= 0){
+                alert('Введите количество больше 0');
+                document.getElementById('jQty').focus();
+                return;
+            }
+            if(qty > 10000){
+                if(!confirm(`Вы уверены, что хотите добавить ${qty} единиц товара "${item}"?`)){
+                    return;
+                }
+            }
+            
+            // Добавляем в журнал поставок
+            journal.push({id:Date.now(), date, item, qty, price});
+            
+            // Обновляем инвентарь - добавляем поставку
+            let invItem = inventory.find(x=>x.name===item);
+            if(!invItem){ invItem = emptyItem(item); inventory.push(invItem); }
+            invItem.incoming = (Number(invItem.incoming)||0) + qty;
+            
+            // Если указана цена, добавляем товар в систему управления сменами
+            if(price > 0){
+                addToBarItems(item, price);
+            }
+            
+            save(); saveInventory(); clearForm(); 
+            // Оптимизированное обновление - только нужные компоненты
+            render(); renderInventory(); renderSuppliesMatrix(); renderMiniStock(); updateItemSuggestions(); updateStats();
+        }
+
+        function clearForm(){
+            ['jItem','jQty','jPrice'].forEach(id=>document.getElementById(id).value='');
+        }
+
+        function addToBarItems(name, price){
+            try {
+                // Загружаем данные системы управления сменами
+                const shiftData = JSON.parse(localStorage.getItem('shiftData')) || {barItems: []};
+                
+                // Проверяем, есть ли уже такой товар
+                const existingItem = shiftData.barItems.find(item => item.name === name);
+                if(!existingItem){
+                    // Добавляем новый товар с правильными полями для наличных и безналичных
+                    shiftData.barItems.push({
+                        id: Date.now(),
+                        name: name,
+                        price: price,
+                        cashQuantity: 0,
+                        cashlessQuantity: 0
+                    });
+                    
+                    // Сохраняем обновленные данные
+                    localStorage.setItem('shiftData', JSON.stringify(shiftData));
+                    
+                    console.log(`Товар "${name}" добавлен в систему управления сменами с ценой ${price}₽`);
+                } else {
+                    // Обновляем цену существующего товара
+                    existingItem.price = price;
+                    localStorage.setItem('shiftData', JSON.stringify(shiftData));
+                    
+                    console.log(`Цена товара "${name}" обновлена до ${price}₽`);
+                }
+            } catch (error) {
+                console.error('Ошибка при добавлении товара в систему управления сменами:', error);
+            }
+        }
+
+        function addDrinkToSystem(){
+            const drinkName = document.getElementById('newDrinkName').value.trim();
+            if(!drinkName){
+                alert('Введите название напитка');
+                return;
+            }
+            
+            try {
+                // Загружаем данные системы управления сменами
+                const shiftData = JSON.parse(localStorage.getItem('shiftData')) || {barItems: []};
+                
+                // Проверяем, есть ли уже такой напиток
+                const existingItem = shiftData.barItems.find(item => item.name === drinkName);
+                if(!existingItem){
+                    // Добавляем новый напиток с нулевой ценой (для напитков)
+                    shiftData.barItems.push({
+                        id: Date.now(),
+                        name: drinkName,
+                        price: 0,
+                        cashQuantity: 0,
+                        cashlessQuantity: 0
+                    });
+                    
+                    // Сохраняем обновленные данные
+                    localStorage.setItem('shiftData', JSON.stringify(shiftData));
+                    
+                    // Очищаем поле
+                    document.getElementById('newDrinkName').value = '';
+                    
+                    // Перезагружаем календарь напитков и список для удаления
+                    renderCalendar();
+                    updateDrinkDeleteList();
+                    
+                    alert(`Напиток "${drinkName}" добавлен в календарь напитков!`);
+                    console.log(`Напиток "${drinkName}" добавлен в календарь напитков`);
+                } else {
+                    alert('Такой напиток уже существует в календаре');
+                }
+            } catch (error) {
+                console.error('Ошибка при добавлении напитка в календарь:', error);
+                alert('Ошибка при добавлении напитка');
+            }
+        }
+
+        function deleteDrinkFromSystem(){
+            const drinkName = document.getElementById('drinkToDelete').value;
+            if(!drinkName){
+                alert('Выберите напиток для удаления');
+                return;
+            }
+            
+            if(!confirm(`Вы уверены, что хотите удалить напиток "${drinkName}" из календаря?`)){
+                return;
+            }
+            
+            try {
+                // Загружаем данные системы управления сменами
+                const shiftData = JSON.parse(localStorage.getItem('shiftData')) || {barItems: []};
+                
+                // Удаляем напиток из списка
+                shiftData.barItems = shiftData.barItems.filter(item => item.name !== drinkName);
+                
+                // Сохраняем обновленные данные
+                localStorage.setItem('shiftData', JSON.stringify(shiftData));
+                
+                // Очищаем селект
+                document.getElementById('drinkToDelete').value = '';
+                
+                // Перезагружаем календарь напитков и список для удаления
+                renderCalendar();
+                updateDrinkDeleteList();
+                
+                alert(`Напиток "${drinkName}" удален из календаря напитков!`);
+                console.log(`Напиток "${drinkName}" удален из календаря напитков`);
+            } catch (error) {
+                console.error('Ошибка при удалении напитка из календаря:', error);
+                alert('Ошибка при удалении напитка');
+            }
+        }
+
+        function updateDrinkDeleteList(){
+            try {
+                const select = document.getElementById('drinkToDelete');
+                if(!select) return;
+                
+                // Очищаем список, оставляя только первый option
+                select.innerHTML = '<option value="">Выберите напиток для удаления</option>';
+                
+                // Загружаем данные системы управления сменами
+                const shiftData = JSON.parse(localStorage.getItem('shiftData')) || {barItems: []};
+                
+                // Добавляем напитки с нулевой ценой (только напитки, не товары)
+                const drinks = shiftData.barItems.filter(item => item.price === 0);
+                drinks.forEach(drink => {
+                    const option = document.createElement('option');
+                    option.value = drink.name;
+                    option.textContent = drink.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Ошибка при обновлении списка напитков для удаления:', error);
+            }
+        }
+
+        // Автосохранение для журнала приёмки
+        function setupJournalAutoSave() {
+            // Автосохранение каждые 30 секунд
+            setInterval(journalAutoSave, 30000);
+            
+            // Сохранение при изменении данных
+            setupJournalAutoSaveOnChange();
+            
+            // Сохранение при закрытии страницы
+            window.addEventListener('beforeunload', function(e) {
+                journalAutoSave();
+                console.log('Данные журнала сохранены при закрытии страницы');
+            });
+            
+            // Сохранение при потере фокуса
+            window.addEventListener('blur', function() {
+                journalAutoSave();
+                console.log('Данные журнала сохранены при потере фокуса');
+            });
+        }
+
+        function journalAutoSave() {
+            try {
+                save();
+                saveInventory();
+                console.log('Автосохранение журнала выполнено:', new Date().toLocaleTimeString());
+                
+                // Показываем индикатор автосохранения
+                showJournalAutoSaveIndicator();
+            } catch (error) {
+                console.error('Ошибка автосохранения журнала:', error);
+            }
+        }
+
+        function setupJournalAutoSaveOnChange() {
+            // Сохранение при изменении полей ввода
+            const inputs = document.querySelectorAll('input[type="number"], input[type="text"], input[type="date"]');
+            inputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    setTimeout(journalAutoSave, 1000); // Сохраняем через секунду после изменения
+                });
+            });
+        }
+
+        function showJournalAutoSaveIndicator() {
+            // Создаем или обновляем индикатор автосохранения
+            let indicator = document.getElementById('journalAutoSaveIndicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'journalAutoSaveIndicator';
+                indicator.style.cssText = `
+                    position: fixed;
+                    top: 10px;
+                    left: 10px;
+                    background: #22C55E;
+                    color: white;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    z-index: 10000;
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                `;
+                document.body.appendChild(indicator);
+            }
+            
+            indicator.textContent = `✓ Журнал сохранён: ${new Date().toLocaleTimeString()}`;
+            indicator.style.opacity = '1';
+            
+            // Скрываем через 3 секунды
+            setTimeout(() => {
+                if (indicator) {
+                    indicator.style.opacity = '0';
+                }
+            }, 3000);
+        }
+
+        // Проверка авторизации клуба
+        function checkClubAuthorization() {
+            const isAuthenticated = localStorage.getItem('isAuthenticated');
+            const currentClubKey = localStorage.getItem('currentClub');
+            const clubName = localStorage.getItem('clubName');
+            const userLogin = localStorage.getItem('userLogin');
+            
+            if (isAuthenticated !== 'true' || !currentClubKey || !clubName || !userLogin) {
+                // Если нет авторизации, перенаправляем на страницу входа
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('Авторизован пользователь:', userLogin, 'клуб:', clubName);
+        }
+
+        function clearFilters(){
+            document.getElementById('filterText').value='';
+            document.getElementById('filterFrom').value='';
+            document.getElementById('filterTo').value='';
+            render();
+        }
+
+        function updateItemSuggestions(){
+            const datalist = document.getElementById('itemSuggestions');
+            if(!datalist) return;
+            
+            // Собираем все уникальные названия товаров
+            const allItems = new Set();
+            journal.forEach(r=>allItems.add(r.item));
+            inventory.forEach(i=>allItems.add(i.name));
+            
+            // Очищаем и заполняем datalist
+            datalist.innerHTML = '';
+            Array.from(allItems).sort().forEach(item=>{
+                const option = document.createElement('option');
+                option.value = item;
+                datalist.appendChild(option);
+            });
+        }
+
+        function updateStats(){
+            const today = new Date().toISOString().slice(0,10);
+            const todayRecords = journal.filter(r=>r.date === today).length;
+            const uniqueItems = new Set(journal.map(r=>r.item)).size;
+            
+            document.getElementById('totalRecords').textContent = journal.length;
+            document.getElementById('uniqueItems').textContent = uniqueItems;
+            document.getElementById('todayRecords').textContent = todayRecords;
+            document.getElementById('inventoryItems').textContent = inventory.length;
+        }
+
+        function setQuickFilter(type){
+            const today = new Date();
+            const toISO = d=> d.toISOString().slice(0,10);
+            
+            // Убираем активный класс со всех кнопок
+            document.querySelectorAll('.quick-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if(type === 'today'){
+                document.getElementById('filterFrom').value = toISO(today);
+                document.getElementById('filterTo').value = toISO(today);
+                document.getElementById('filterToday').classList.add('active');
+            } else if(type === 'yesterday'){
+                const y = new Date(today); y.setDate(y.getDate()-1);
+                document.getElementById('filterFrom').value = toISO(y);
+                document.getElementById('filterTo').value = toISO(y);
+                document.getElementById('filterYesterday').classList.add('active');
+            } else if(type === 'week'){
+                const w = new Date(today); w.setDate(w.getDate()-6);
+                document.getElementById('filterFrom').value = toISO(w);
+                document.getElementById('filterTo').value = toISO(today);
+                document.getElementById('filterWeek').classList.add('active');
+            } else if(type === 'month'){
+                const m = new Date(today); m.setDate(1);
+                document.getElementById('filterFrom').value = toISO(m);
+                document.getElementById('filterTo').value = toISO(today);
+                document.getElementById('filterMonth').classList.add('active');
+            }
+            render();
+        }
+
+        function deleteRecord(id){
+            journal = journal.filter(r=>r.id!==id);
+            save();
+            render();
+        }
+
+        function render(){
+            const tbody = document.getElementById('journalBody');
+            tbody.innerHTML = '';
+            const q = (document.getElementById('filterText').value||'').toLowerCase();
+            const from = document.getElementById('filterFrom').value || '';
+            const to = document.getElementById('filterTo').value || '';
+            let data = journal.slice();
+            if(q){
+                data = data.filter(r => r.item.toLowerCase().includes(q));
+            }
+            if(from){ data = data.filter(r => r.date >= from); }
+            if(to){ data = data.filter(r => r.date <= to); }
+
+            data.sort((a,b)=> (a.date<b.date?1:-1));
+
+            if(data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>Нет записей</h3>
+                            <p>Записи не найдены. Попробуйте изменить фильтры или добавьте новую поставку.</p>
+                        </td>
+                    </tr>`;
+            } else {
+            data.forEach(r=>{
+                const tr = document.createElement('tr');
+                    const today = new Date().toISOString().slice(0,10);
+                    const isToday = r.date === today;
+                    const qtyClass = r.qty > 100 ? 'chip warning' : 'chip positive';
+                    const priceDisplay = r.price > 0 ? `${r.price} ₽` : '—';
+                    const priceClass = r.price > 0 ? 'chip positive' : 'chip';
+                    
+                tr.innerHTML = `
+                        <td>
+                            <div style="font-weight:500">${r.date}</div>
+                            ${isToday ? '<div style="font-size:12px;color:#22C55E"><i class="fas fa-circle"></i> Сегодня</div>' : ''}
+                        </td>
+                        <td style="font-weight:500">${escapeHtml(r.item)}</td>
+                        <td><span class="${qtyClass}"><i class="fas fa-hashtag"></i> ${r.qty}</span></td>
+                        <td><span class="${priceClass}"><i class="fas fa-ruble-sign"></i> ${priceDisplay}</span></td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn-icon" onclick="editRecord(${r.id})" title="Редактировать">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon danger" onclick="deleteRecord(${r.id})" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+            }
+        }
+
+        function methodName(m){
+            return m==='cash'?'Нал':(m==='cashless'?'Безнал':'Юкасса');
+        }
+
+        function escapeHtml(s){
+            return s.replace(/[&<>"]+/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        }
+
+        function editRecord(id){
+            const r = journal.find(x=>x.id===id); if(!r) return;
+            document.getElementById('jDate').value = r.date;
+            document.getElementById('jItem').value = r.item;
+            document.getElementById('jQty').value = r.qty;
+            document.getElementById('jPrice').value = r.price || 0;
+            journal = journal.filter(x=>x.id!==id);
+            save();
+            render();
+        }
+
+        function clearFilters(){
+            ['filterText','filterFrom','filterTo'].forEach(id=>document.getElementById(id).value='');
+            // Убираем активный класс со всех кнопок быстрых фильтров
+            document.querySelectorAll('.quick-btn').forEach(btn => btn.classList.remove('active'));
+            render();
+        }
+
+        function exportCsv(){
+            const header = ['Дата','Товар','Количество','Цена'];
+            const rows = journal.map(r=>[
+                r.date, r.item, r.qty, r.price || 0
+            ]);
+            const csv = [header.join(','), ...rows.map(a=>a.join(','))].join('\n');
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'journal_priemki.csv';
+            a.click(); URL.revokeObjectURL(url);
+        }
+        function num(v){ return Math.round(Number(v||0)); }
+
+        // ----- Inventory -----
+        function renderInventory(){
+            const tbody = document.getElementById('inventoryBody');
+            tbody.innerHTML = '';
+            const names = getSystemProductNames();
+            // ensure rows exist for system products
+            names.forEach(n=>{
+                if(!inventory.find(x=>x.name===n)) inventory.push(emptyItem(n));
+            });
+            inventory.forEach(item=>{
+                const tr = document.createElement('tr');
+                // Ожидаемый остаток = начальный + поступило - списано - выдачи - продано
+                const expected = (Number(item.opening)||0) + (Number(item.incoming)||0) - (Number(item.writeoff)||0) - (Number(item.give_day)||0) - (Number(item.give_night)||0) - (Number(item.sold)||0);
+                // Фактический остаток = холодильник + склад
+                const actual = (Number(item.fridge)||0) + (Number(item.stock)||0);
+                // Разница между ожидаемым и фактическим (положительная = излишек, отрицательная = недостача)
+                const difference = actual - expected;
+                // Недостача = если фактический меньше ожидаемого
+                const shortage = Math.max(0, expected - actual);
+                // Не хватает до минимума = если фактический меньше минимального остатка
+                const deficit = Math.max(0, (Number(item.min)||0) - actual);
+                tr.innerHTML = `
+                    <td style="font-weight:500">${item.name}</td>
+                    <td><input class="input-inline" type="number" value="${num(item.opening)}" data-n="${item.name}" data-f="opening" min="0"></td>
+                    <td><input class="input-inline" type="number" value="${num(item.fridge)}" data-n="${item.name}" data-f="fridge" min="0"></td>
+                    <td><input class="input-inline" type="number" value="${num(item.stock)}" data-n="${item.name}" data-f="stock" min="0"></td>
+                    <td><input class="input-inline" type="number" value="${num(item.min||0)}" data-n="${item.name}" data-f="min" min="0"></td>
+                    <td><span class="chip positive"><i class="fas fa-arrow-down"></i> ${num(item.incoming||0)}</span></td>
+                    <td><span class="chip danger"><i class="fas fa-minus"></i> ${num(item.writeoff||0)}</span></td>
+                    <td><span class="chip warning"><i class="fas fa-sun"></i> ${num(item.give_day||0)}</span></td>
+                    <td><span class="chip warning"><i class="fas fa-moon"></i> ${num(item.give_night||0)}</span></td>
+                    <td><input class="input-inline" type="number" value="${num(item.sold||0)}" data-n="${item.name}" data-f="sold" min="0" style="width:80px"></td>
+                    <td><span class="chip warning"><i class="fas fa-chart-line"></i> ${num(expected)}</span></td>
+                    <td><span class="chip ${deficit>0?'danger':'positive'}"><i class="fas fa-exclamation-triangle"></i> ${num(deficit)}</span></td>
+                    <td><span class="chip ${difference>=0?'positive':'danger'}"><i class="fas fa-calculator"></i> ${difference>=0?'+':''}${num(difference)}</span></td>
+                    <td><span class="chip positive"><i class="fas fa-check-circle"></i> ${num(actual)}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-icon danger" data-del="${item.name}" title="Удалить товар">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+            // handlers
+            tbody.querySelectorAll('input[data-n]').forEach(inp=>{
+                inp.addEventListener('change', ()=>{
+                    const name = inp.getAttribute('data-n');
+                    const field = inp.getAttribute('data-f');
+                    const it = inventory.find(x=>x.name===name); if(!it) return;
+                    it[field] = Number(inp.value)||0; 
+                    saveInventory(); 
+                    renderInventory(); 
+                    renderMiniStock(); // Обновляем мини-остатки
+                });
+            });
+            tbody.querySelectorAll('button[data-del]').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    const name = btn.getAttribute('data-del');
+                    inventory = inventory.filter(x=>x.name!==name); saveInventory(); renderInventory();
+                });
+            });
+        }
+        function emptyItem(name){ return {name, opening:0, fridge:0, stock:0, min:0, incoming:0, writeoff:0, give_day:0, give_night:0, sold:0, lost:0}; }
+        function saveInventoryLine(){
+            const name = document.getElementById('invName').value.trim(); if(!name) return;
+            const opening = Number(document.getElementById('invOpening').value)||0;
+            const fridge = Number(document.getElementById('invFridge').value)||0;
+            const stock = Number(document.getElementById('invStock').value)||0;
+            const min = Number(document.getElementById('invMin').value)||0;
+            let it = inventory.find(x=>x.name===name);
+            if(!it){ it = emptyItem(name); inventory.push(it); }
+            it.opening = opening; it.fridge = fridge; it.stock = stock; it.min=min; saveInventory(); renderInventory(); renderMiniStock();
+        }
+        function applyInventoryOperation(){
+            const date = document.getElementById('opDate').value || new Date().toISOString().slice(0,10);
+            const name = document.getElementById('opItem').value.trim(); if(!name) return;
+            const qty = Number(document.getElementById('opQty').value)||0; if(qty<=0) return;
+            const type = document.getElementById('opType').value;
+            let it = inventory.find(x=>x.name===name); if(!it){ it = emptyItem(name); inventory.push(it); }
+            if(type==='supply') it.incoming = (it.incoming||0)+qty;
+            else if(type==='writeoff') it.writeoff = (it.writeoff||0)+qty;
+            else if(type==='give_day') it.give_day = (it.give_day||0)+qty;
+            else if(type==='give_night') it.give_night = (it.give_night||0)+qty;
+            else if(type==='sold') it.sold = (it.sold||0)+qty;
+            invOps.push({id:Date.now(),date,name,qty,type});
+            saveInventory(); renderInventory(); renderMiniStock();
+        }
+        function getSystemProductNames(){
+            try {
+                const data = JSON.parse(localStorage.getItem('shiftData')) || {}; const items = data.barItems || [];
+                return items.map(i=> i.name);
+            } catch { return []; }
+        }
+        function saveInventory(){ localStorage.setItem(INV_KEY, JSON.stringify(inventory)); localStorage.setItem(INV_OPS_KEY, JSON.stringify(invOps)); }
+        function loadInventory(){
+            try{ inventory = JSON.parse(localStorage.getItem(INV_KEY))||[]; invOps = JSON.parse(localStorage.getItem(INV_OPS_KEY))||[]; }
+            catch{ inventory=[]; invOps=[]; }
+        }
+        function importPrevMonth(){
+            if(!confirm('Импортировать остатки с прошлого месяца? Текущие остатки будут заменены.')) return;
+            prevMonthBalances.forEach(p=>{
+                let it = inventory.find(x=>x.name===p.name); 
+                if(!it){ it=emptyItem(p.name); inventory.push(it); }
+                it.opening = Number(p.total)||0; 
+                it.fridge = Number(p.fridge)||0; 
+                it.stock = Number(p.stock)||0;
+            });
+            saveInventory(); renderInventory(); renderMiniStock();
+        }
+        function renderMiniStock(){
+            const tbody = document.getElementById('miniStockBody'); if(!tbody) return;
+            tbody.innerHTML='';
+            inventory.forEach(it=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${it.name}</td><td>${num((Number(it.fridge)||0)+(Number(it.stock)||0))}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Grid per shifts for 5 days from start
+        function initGrid(){
+            const startInput = document.getElementById('gridStart');
+            if(!startInput.value){ startInput.value = new Date().toISOString().slice(0,10); }
+            buildGrid(startInput.value);
+        }
+        function buildGrid(startDateStr){
+            const head = document.getElementById('gridHead'); const body = document.getElementById('gridBody');
+            head.innerHTML=''; body.innerHTML='';
+            const start = new Date(startDateStr);
+            const thRow = document.createElement('tr');
+            thRow.innerHTML = `<th>Товар</th>`;
+            const days=[];
+            for(let i=0;i<5;i++){
+                const d = new Date(start); d.setDate(start.getDate()+i);
+                const label = d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+                thRow.innerHTML += `<th>${i+1} день<br>${label}</th><th>${i+1} ночь</th>`;
+                days.push(d.toISOString().slice(0,10));
+            }
+            head.appendChild(thRow);
+
+            const items = inventory.map(x=>x.name);
+            items.forEach(name=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${name}</td>`;
+                days.forEach((ds,idx)=>{
+                    const dayQty = sumOps(ds,name,'sold','День');
+                    const nightQty = sumOps(ds,name,'sold','Ночь');
+                    tr.innerHTML += `<td>${dayQty}</td><td>${nightQty}</td>`;
+                });
+                body.appendChild(tr);
+            });
+        }
+        function sumOps(dateStr,name,type,shift){
+            try{
+                const ops = JSON.parse(localStorage.getItem('inventoryOpsV1'))||[];
+                return ops.filter(o=>o.date===dateStr && o.name===name && o.type===type && o.shift===shift).reduce((s,o)=>s+Number(o.qty||0),0);
+            }catch{return 0}
+        }
+
+        // Поставки по датам (матрица)
+        function renderSuppliesMatrix(){
+            const head = document.getElementById('supHead'); const body = document.getElementById('supBody');
+            head.innerHTML=''; body.innerHTML='';
+            if(!journal.length){ head.innerHTML='<tr><th>Товар</th><th>ИТОГО</th></tr>'; return; }
+            // последние 4 уникальные даты + ИТОГО
+            const dates = [...new Set(journal.map(r=>r.date))].sort().slice(-4);
+            const trh = document.createElement('tr');
+            trh.innerHTML = '<th>Товар</th>' + dates.map(d=>`<th>${formatDate(d)}</th>`).join('') + '<th>ИТОГО</th>';
+            head.appendChild(trh);
+            const byItem = {};
+            journal.forEach(r=>{ byItem[r.item] = byItem[r.item]||{}; byItem[r.item][r.date]=(byItem[r.item][r.date]||0)+Number(r.qty||0); });
+            Object.keys(byItem).forEach(name=>{
+                const row = byItem[name];
+                let total=0; const tds = dates.map(d=>{ const v=Number(row[d]||0); total+=v; return `<td>${v}</td>`; }).join('');
+                const tr = document.createElement('tr'); tr.innerHTML = `<td>${name}</td>${tds}<td>${total}</td>`; body.appendChild(tr);
+            });
+        }
+        function formatDate(ds){ const d=new Date(ds); return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}); }
+
+        // Календарь напитков (день/ночь)
+        function initCalendar(){
+            const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); 
+            renderCalendar();
+            updateDrinkDeleteList();
+        }
+        function shiftMonth(delta){ calMonth += delta; if(calMonth<0){calMonth=11; calYear--; } if(calMonth>11){calMonth=0; calYear++;} renderCalendar(); }
+        function renderCalendar(){
+            const title = document.getElementById('calTitle');
+            title.textContent = `${new Date(calYear,calMonth,1).toLocaleString('ru-RU',{month:'long', year:'numeric'})}`;
+            const tbody = document.getElementById('drinkBody'); tbody.innerHTML='';
+            const days = new Date(calYear, calMonth+1, 0).getDate();
+            const opts = getSystemProductNames();
+            const map = loadDrinkCalendar();
+            for(let d=1; d<=days; d++){
+                const ds = toISO(calYear,calMonth,d);
+                const tr = document.createElement('tr');
+                const dayVal = map[ds]?.day||''; const nightVal = map[ds]?.night||'';
+                tr.innerHTML = `<td>${d}</td>
+                    <td><select data-date="${ds}" data-kind="day" class="input-field">${selectOptions(opts, dayVal)}</select></td>
+                    <td><select data-date="${ds}" data-kind="night" class="input-field">${selectOptions(opts, nightVal)}</select></td>`;
+                tbody.appendChild(tr);
+            }
+            tbody.querySelectorAll('select').forEach(s=>{
+                s.addEventListener('change', ()=>{
+                    const ds = s.getAttribute('data-date'); const kind = s.getAttribute('data-kind');
+                    const m = loadDrinkCalendar(); m[ds] = m[ds]||{}; m[ds][kind]=s.value; saveDrinkCalendar(m);
+                });
+            });
+        }
+        function selectOptions(list, current){ return ['<option value=""></option>', ...list.map(n=>`<option ${n===current?'selected':''} value="${n}">${n}</option>`)].join(''); }
+        function toISO(y,m,d){ const dt=new Date(y,m,d); return dt.toISOString().slice(0,10); }
+        function loadDrinkCalendar(){ try{ return JSON.parse(localStorage.getItem(DRINK_CAL_KEY))||{} }catch{return {}} }
+        function saveDrinkCalendar(m){ localStorage.setItem(DRINK_CAL_KEY, JSON.stringify(m)); }
+
+        // Остатки с прошлого месяца
+        function loadPrevMonthBalances(){
+            try{ prevMonthBalances = JSON.parse(localStorage.getItem(PREV_MONTH_KEY))||[]; }
+            catch{ prevMonthBalances = []; }
+        }
+        function savePrevMonthBalances(){ localStorage.setItem(PREV_MONTH_KEY, JSON.stringify(prevMonthBalances)); }
+        function renderPrevMonthBalances(){
+            const tbody = document.getElementById('prevMonthBody'); if(!tbody) return;
+            tbody.innerHTML='';
+            prevMonthBalances.forEach((item, idx)=>{
+                const tr = document.createElement('tr');
+                const total = Number(item.fridge||0) + Number(item.stock||0);
+                tr.innerHTML = `<td>${item.name}</td>
+                    <td><input type="number" value="${item.fridge||0}" min="0" onchange="updatePrevMonthBalance(${idx}, 'fridge', this.value)"></td>
+                    <td><input type="number" value="${item.stock||0}" min="0" onchange="updatePrevMonthBalance(${idx}, 'stock', this.value)"></td>
+                    <td>${total}</td>
+                    <td><button onclick="deletePrevMonthBalance(${idx})" class="btn btn-danger btn-sm">Удалить</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        function addPrevMonthBalance(){
+            const name = document.getElementById('prevItemName').value.trim();
+            const fridge = Number(document.getElementById('prevFridge').value)||0;
+            const stock = Number(document.getElementById('prevStock').value)||0;
+            if(!name) return alert('Введите название товара');
+            if(fridge<0 || stock<0) return alert('Количество не может быть отрицательным');
+            
+            const existing = prevMonthBalances.find(x=>x.name===name);
+            if(existing){
+                existing.fridge = fridge; existing.stock = stock; existing.total = fridge + stock;
+            } else {
+                prevMonthBalances.push({name, fridge, stock, total: fridge + stock});
+            }
+            savePrevMonthBalances(); renderPrevMonthBalances();
+            document.getElementById('prevItemName').value=''; document.getElementById('prevFridge').value=''; document.getElementById('prevStock').value='';
+        }
+        function updatePrevMonthBalance(idx, field, value){
+            if(idx>=0 && idx<prevMonthBalances.length){
+                prevMonthBalances[idx][field] = Number(value)||0;
+                prevMonthBalances[idx].total = Number(prevMonthBalances[idx].fridge||0) + Number(prevMonthBalances[idx].stock||0);
+                savePrevMonthBalances(); renderPrevMonthBalances();
+            }
+        }
+        function deletePrevMonthBalance(idx){
+            if(idx>=0 && idx<prevMonthBalances.length && confirm('Удалить запись?')){
+                prevMonthBalances.splice(idx, 1); savePrevMonthBalances(); renderPrevMonthBalances();
+            }
+        }
+        function exportPrevMonthCsv(){
+            const header = ['Товар','Холодильник','Склад','Общий остаток'];
+            const rows = prevMonthBalances.map(p=>[p.name, p.fridge||0, p.stock||0, p.total||0]);
+            const csv = [header, ...rows].map(r=>r.join(',')).join('\n');
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = 'prev_month_balances.csv'; a.click(); URL.revokeObjectURL(url);
+        }
+        function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(journal)); }
+        function load(){
+            try{ journal = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+            catch{ journal = []; }
+        }
+    </script>
+</body>
+</html>
+

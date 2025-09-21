@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель (Простая версия)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #0f1216;
+            color: #e5e7eb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            color: white;
+            text-align: center;
+        }
+        
+        .admin-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .clubs-section {
+            background: #121417;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #2a2f39;
+        }
+        
+        .clubs-section h2 {
+            color: #e5e7eb;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .club-card {
+            background: #0f1216;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #2a2f39;
+        }
+        
+        .club-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #e5e7eb;
+            margin-bottom: 10px;
+        }
+        
+        .club-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .club-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .club-info-label {
+            font-size: 12px;
+            color: #9aa4b2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .club-info-value {
+            font-size: 14px;
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+        
+        .club-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #9aa4b2;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link a:hover {
+            color: #e5e7eb;
+        }
+        
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal-content {
+            background: #121417;
+            margin: 2% auto;
+            padding: 24px;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #2a2f39;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2a2f39;
+        }
+        
+        .modal-header h3 {
+            color: #e5e7eb;
+            margin: 0;
+            font-size: 20px;
+        }
+        
+        .close {
+            color: #9aa4b2;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close:hover {
+            color: #e5e7eb;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: #0f1216;
+            color: #9aa4b2;
+            border: 1px solid #2a2f39;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .tab-btn:hover {
+            background: #1a1d23;
+            color: #e5e7eb;
+        }
+        
+        .tab-btn.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #2a2f39;
+        }
+        
+        .data-table th {
+            background: #0f1216;
+            color: #e5e7eb;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .data-table td {
+            color: #9aa4b2;
+        }
+        
+        .data-table tr:hover {
+            background: #1a1d23;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: #0f1216;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #2a2f39;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e5e7eb;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #9aa4b2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9aa4b2;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Заголовок -->
+        <div class="admin-header">
+            <h1>
+                <i class="fas fa-crown"></i>
+                Админ-панель
+            </h1>
+            <p>Управление всеми клубами системы</p>
+        </div>
+        
+        <!-- Клубы -->
+        <div class="clubs-section">
+            <h2>
+                <i class="fas fa-building"></i>
+                Управление клубами
+            </h2>
+            
+            <div id="clubsList">
+                <!-- Клубы будут загружены здесь -->
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="login.html">
+                <i class="fas fa-arrow-left"></i>
+                Вернуться к обычному входу
+            </a>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для детального просмотра -->
+    <div id="clubModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Данные клуба</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('overview')">Обзор</button>
+                <button class="tab-btn" onclick="showTab('shifts')">Смены</button>
+                <button class="tab-btn" onclick="showTab('journal')">Журнал приёмки</button>
+                <button class="tab-btn" onclick="showTab('inventory')">Инвентарь</button>
+                <button class="tab-btn" onclick="showTab('bar')">Бар</button>
+                <button class="tab-btn" onclick="showTab('ledger')">Журнал смен</button>
+                <button class="tab-btn" onclick="showTab('admins')">Админы</button>
+            </div>
+            
+            <div id="tabContent">
+                <!-- Содержимое вкладок будет загружено здесь -->
+            </div>
+        </div>
+    </div>
+
+    <script src="admin_tabs.js"></script>
+    <script>
+        // Данные клубов с детальной информацией
+        const clubs = [
+            {
+                id: 1,
+                name: 'Тюмень',
+                city: 'Тюмень',
+                region: 'Тюменская область',
+                login: 'tumgol',
+                is_active: true,
+                created_at: '2024-01-01 00:00:00',
+                last_login: '2024-01-15 14:30:00',
+                stats: {
+                    active_shifts: 2,
+                    total_revenue: 150000,
+                    admins_count: 3,
+                    last_activity: '2024-01-15 14:30:00'
+                },
+                shifts: [
+                    {
+                        id: 1,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Иван Петров',
+                        total_revenue: 45000,
+                        is_closed: false,
+                        created_at: '2024-01-15 08:00:00'
+                    },
+                    {
+                        id: 2,
+                        date: '2024-01-15',
+                        shift_type: 'night',
+                        admin_name: 'Мария Сидорова',
+                        total_revenue: 38000,
+                        is_closed: true,
+                        created_at: '2024-01-15 20:00:00'
+                    }
+                ],
+                journal_entries: [
+                    {
+                        id: 1,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Иван Петров',
+                        product_name: 'Кола 0.5л',
+                        quantity: 50,
+                        price: 80
+                    },
+                    {
+                        id: 2,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Иван Петров',
+                        product_name: 'Пиво Балтика 0.5л',
+                        quantity: 30,
+                        price: 120
+                    },
+                    {
+                        id: 3,
+                        date: '2024-01-15',
+                        shift_type: 'night',
+                        admin_name: 'Мария Сидорова',
+                        product_name: 'Водка 0.5л',
+                        quantity: 20,
+                        price: 300
+                    }
+                ],
+                inventory: [
+                    {
+                        product_name: 'Кола 0.5л',
+                        opening_stock: 100,
+                        incoming_stock: 50,
+                        writeoff_stock: 5,
+                        give_day_stock: 10,
+                        give_night_stock: 5,
+                        sold_stock: 40,
+                        fridge_stock: 60,
+                        warehouse_stock: 30,
+                        min_stock: 20
+                    },
+                    {
+                        product_name: 'Пиво Балтика 0.5л',
+                        opening_stock: 80,
+                        incoming_stock: 30,
+                        writeoff_stock: 2,
+                        give_day_stock: 8,
+                        give_night_stock: 3,
+                        sold_stock: 25,
+                        fridge_stock: 45,
+                        warehouse_stock: 15,
+                        min_stock: 15
+                    },
+                    {
+                        product_name: 'Водка 0.5л',
+                        opening_stock: 50,
+                        incoming_stock: 20,
+                        writeoff_stock: 1,
+                        give_day_stock: 5,
+                        give_night_stock: 2,
+                        sold_stock: 15,
+                        fridge_stock: 25,
+                        warehouse_stock: 22,
+                        min_stock: 10
+                    }
+                ],
+                bar_items: [
+                    {
+                        name: 'Кола 0.5л',
+                        price: 80,
+                        cash_quantity: 30,
+                        cashless_quantity: 10
+                    },
+                    {
+                        name: 'Пиво Балтика 0.5л',
+                        price: 120,
+                        cash_quantity: 20,
+                        cashless_quantity: 5
+                    },
+                    {
+                        name: 'Водка 0.5л',
+                        price: 300,
+                        cash_quantity: 15,
+                        cashless_quantity: 3
+                    }
+                ],
+                shift_ledger: [
+                    {
+                        date: '2024-01-14',
+                        day_of_week: 'Воскресенье',
+                        shift_type: 'day',
+                        admin_name: 'Иван Петров',
+                        start_cash: 5000,
+                        total_revenue: 42000,
+                        end_cash: 47000,
+                        fact_cash: 47000,
+                        result_cash: 0
+                    },
+                    {
+                        date: '2024-01-14',
+                        day_of_week: 'Воскресенье',
+                        shift_type: 'night',
+                        admin_name: 'Мария Сидорова',
+                        start_cash: 47000,
+                        total_revenue: 35000,
+                        end_cash: 82000,
+                        fact_cash: 82000,
+                        result_cash: 0
+                    }
+                ],
+                admins: [
+                    {
+                        name: 'Иван Петров',
+                        day_perk: 'Кола 0.5л',
+                        night_perk: 'Пиво Балтика 0.5л',
+                        created_at: '2024-01-01 00:00:00'
+                    },
+                    {
+                        name: 'Мария Сидорова',
+                        day_perk: 'Пиво Балтика 0.5л',
+                        night_perk: 'Водка 0.5л',
+                        created_at: '2024-01-01 00:00:00'
+                    },
+                    {
+                        name: 'Алексей Козлов',
+                        day_perk: 'Кола 0.5л',
+                        night_perk: 'Кола 0.5л',
+                        created_at: '2024-01-05 00:00:00'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Белгород',
+                city: 'Белгород',
+                region: 'Белгородская область',
+                login: 'belkost',
+                is_active: true,
+                created_at: '2024-01-01 00:00:00',
+                last_login: '2024-01-15 12:15:00',
+                stats: {
+                    active_shifts: 1,
+                    total_revenue: 120000,
+                    admins_count: 2,
+                    last_activity: '2024-01-15 12:15:00'
+                },
+                shifts: [
+                    {
+                        id: 3,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Ольга Новикова',
+                        total_revenue: 35000,
+                        is_closed: false,
+                        created_at: '2024-01-15 08:00:00'
+                    }
+                ],
+                journal_entries: [
+                    {
+                        id: 4,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Ольга Новикова',
+                        product_name: 'Кола 0.5л',
+                        quantity: 40,
+                        price: 80
+                    },
+                    {
+                        id: 5,
+                        date: '2024-01-15',
+                        shift_type: 'day',
+                        admin_name: 'Ольга Новикова',
+                        product_name: 'Пиво Балтика 0.5л',
+                        quantity: 25,
+                        price: 120
+                    }
+                ],
+                inventory: [
+                    {
+                        product_name: 'Кола 0.5л',
+                        opening_stock: 80,
+                        incoming_stock: 40,
+                        writeoff_stock: 3,
+                        give_day_stock: 8,
+                        give_night_stock: 4,
+                        sold_stock: 30,
+                        fridge_stock: 50,
+                        warehouse_stock: 25,
+                        min_stock: 15
+                    },
+                    {
+                        product_name: 'Пиво Балтика 0.5л',
+                        opening_stock: 60,
+                        incoming_stock: 25,
+                        writeoff_stock: 1,
+                        give_day_stock: 6,
+                        give_night_stock: 2,
+                        sold_stock: 20,
+                        fridge_stock: 35,
+                        warehouse_stock: 12,
+                        min_stock: 10
+                    }
+                ],
+                bar_items: [
+                    {
+                        name: 'Кола 0.5л',
+                        price: 80,
+                        cash_quantity: 25,
+                        cashless_quantity: 8
+                    },
+                    {
+                        name: 'Пиво Балтика 0.5л',
+                        price: 120,
+                        cash_quantity: 18,
+                        cashless_quantity: 4
+                    }
+                ],
+                shift_ledger: [
+                    {
+                        date: '2024-01-14',
+                        day_of_week: 'Воскресенье',
+                        shift_type: 'day',
+                        admin_name: 'Ольга Новикова',
+                        start_cash: 3000,
+                        total_revenue: 32000,
+                        end_cash: 35000,
+                        fact_cash: 35000,
+                        result_cash: 0
+                    }
+                ],
+                admins: [
+                    {
+                        name: 'Ольга Новикова',
+                        day_perk: 'Кола 0.5л',
+                        night_perk: 'Пиво Балтика 0.5л',
+                        created_at: '2024-01-01 00:00:00'
+                    },
+                    {
+                        name: 'Дмитрий Волков',
+                        day_perk: 'Пиво Балтика 0.5л',
+                        night_perk: 'Кола 0.5л',
+                        created_at: '2024-01-03 00:00:00'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: 'Златоуст',
+                city: 'Златоуст',
+                region: 'Челябинская область',
+                login: 'zlatoust',
+                is_active: false,
+                created_at: '2024-01-01 00:00:00',
+                last_login: '2024-01-10 09:45:00',
+                stats: {
+                    active_shifts: 0,
+                    total_revenue: 85000,
+                    admins_count: 1,
+                    last_activity: '2024-01-10 09:45:00'
+                },
+                shifts: [],
+                journal_entries: [
+                    {
+                        id: 6,
+                        date: '2024-01-10',
+                        shift_type: 'day',
+                        admin_name: 'Сергей Морозов',
+                        product_name: 'Кола 0.5л',
+                        quantity: 30,
+                        price: 80
+                    }
+                ],
+                inventory: [
+                    {
+                        product_name: 'Кола 0.5л',
+                        opening_stock: 50,
+                        incoming_stock: 30,
+                        writeoff_stock: 2,
+                        give_day_stock: 5,
+                        give_night_stock: 2,
+                        sold_stock: 20,
+                        fridge_stock: 30,
+                        warehouse_stock: 15,
+                        min_stock: 10
+                    }
+                ],
+                bar_items: [
+                    {
+                        name: 'Кола 0.5л',
+                        price: 80,
+                        cash_quantity: 15,
+                        cashless_quantity: 5
+                    }
+                ],
+                shift_ledger: [
+                    {
+                        date: '2024-01-09',
+                        day_of_week: 'Понедельник',
+                        shift_type: 'day',
+                        admin_name: 'Сергей Морозов',
+                        start_cash: 2000,
+                        total_revenue: 25000,
+                        end_cash: 27000,
+                        fact_cash: 27000,
+                        result_cash: 0
+                    }
+                ],
+                admins: [
+                    {
+                        name: 'Сергей Морозов',
+                        day_perk: 'Кола 0.5л',
+                        night_perk: 'Кола 0.5л',
+                        created_at: '2024-01-01 00:00:00'
+                    }
+                ]
+            }
+        ];
+        
+        // Функция форматирования денег
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('ru-RU', {
+                style: 'currency',
+                currency: 'RUB'
+            }).format(amount || 0);
+        }
+        
+        // Функция форматирования даты
+        function formatDate(dateString) {
+            if (!dateString) return 'Никогда';
+            return new Date(dateString).toLocaleString('ru-RU');
+        }
+        
+        // Рендеринг клубов
+        function renderClubs() {
+            const clubsList = document.getElementById('clubsList');
+            
+            clubsList.innerHTML = clubs.map(club => `
+                <div class="club-card">
+                    <div class="club-name">
+                        ${club.name}
+                        <span style="float: right; color: ${club.is_active ? '#10b981' : '#6b7280'}; font-size: 12px;">
+                            ${club.is_active ? 'Активен' : 'Неактивен'}
+                        </span>
+                    </div>
+                    
+                    <div class="club-info">
+                        <div class="club-info-item">
+                            <div class="club-info-label">Город</div>
+                            <div class="club-info-value">${club.city}</div>
+                        </div>
+                        <div class="club-info-item">
+                            <div class="club-info-label">Логин</div>
+                            <div class="club-info-value">${club.login}</div>
+                        </div>
+                        <div class="club-info-item">
+                            <div class="club-info-label">Активные смены</div>
+                            <div class="club-info-value">${club.stats.active_shifts}</div>
+                        </div>
+                        <div class="club-info-item">
+                            <div class="club-info-label">Выручка</div>
+                            <div class="club-info-value">${formatMoney(club.stats.total_revenue)}</div>
+                        </div>
+                        <div class="club-info-item">
+                            <div class="club-info-label">Админов</div>
+                            <div class="club-info-value">${club.stats.admins_count}</div>
+                        </div>
+                        <div class="club-info-item">
+                            <div class="club-info-label">Последняя активность</div>
+                            <div class="club-info-value">${formatDate(club.stats.last_activity)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="club-actions">
+                        <button class="btn btn-primary" onclick="viewClubData(${club.id})">
+                            <i class="fas fa-eye"></i> Просмотр
+                        </button>
+                        <button class="btn btn-success" onclick="exportClubData(${club.id})">
+                            <i class="fas fa-download"></i> Экспорт
+                        </button>
+                        <button class="btn btn-${club.is_active ? 'danger' : 'success'}" onclick="toggleClubStatus(${club.id}, ${club.is_active})">
+                            <i class="fas fa-power-off"></i> ${club.is_active ? 'Деактивировать' : 'Активировать'}
+                        </button>
+                        <button class="btn btn-secondary" onclick="openClubSystem(${club.id})">
+                            <i class="fas fa-external-link-alt"></i> Открыть систему
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Глобальные переменные
+        let currentClub = null;
+        let currentTab = 'overview';
+        
+        // Функции действий
+        function viewClubData(clubId) {
+            currentClub = clubs.find(c => c.id === clubId);
+            if (currentClub) {
+                document.getElementById('modalTitle').textContent = `Данные клуба: ${currentClub.name}`;
+                showTab('overview');
+                document.getElementById('clubModal').style.display = 'block';
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('clubModal').style.display = 'none';
+            currentClub = null;
+        }
+        
+        function showTab(tabName) {
+            // Убираем активный класс со всех кнопок
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Добавляем активный класс к текущей кнопке
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            renderTabContent(tabName);
+        }
+        
+        function renderTabContent(tabName) {
+            if (!currentClub) return;
+            
+            const tabContent = document.getElementById('tabContent');
+            
+            switch (tabName) {
+                case 'overview':
+                    tabContent.innerHTML = renderOverviewTab();
+                    break;
+                case 'shifts':
+                    tabContent.innerHTML = renderShiftsTab();
+                    break;
+                case 'journal':
+                    tabContent.innerHTML = renderJournalTab();
+                    break;
+                case 'inventory':
+                    tabContent.innerHTML = renderInventoryTab();
+                    break;
+                case 'bar':
+                    tabContent.innerHTML = renderBarTab();
+                    break;
+                case 'ledger':
+                    tabContent.innerHTML = renderLedgerTab();
+                    break;
+                case 'admins':
+                    tabContent.innerHTML = renderAdminsTab();
+                    break;
+            }
+        }
+        
+        function exportClubData(clubId) {
+            const club = clubs.find(c => c.id === clubId);
+            if (club) {
+                // Создаем CSV данные
+                const csvData = `Клуб,${club.name}
+Город,${club.city}
+Регион,${club.region}
+Логин,${club.login}
+Статус,${club.is_active ? 'Активен' : 'Неактивен'}
+Активные смены,${club.stats.active_shifts}
+Выручка,${club.stats.total_revenue}
+Админов,${club.stats.admins_count}
+Последняя активность,${club.stats.last_activity}`;
+                
+                // Скачиваем файл
+                const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `club_${club.name}_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+        
+        function toggleClubStatus(clubId, currentStatus) {
+            const club = clubs.find(c => c.id === clubId);
+            if (club) {
+                club.is_active = !currentStatus;
+                club.stats.active_shifts = club.is_active ? Math.floor(Math.random() * 3) : 0;
+                renderClubs();
+                alert(`Клуб ${club.name} ${club.is_active ? 'активирован' : 'деактивирован'}`);
+            }
+        }
+        
+        function openClubSystem(clubId) {
+            const club = clubs.find(c => c.id === clubId);
+            if (club) {
+                // Открываем систему управления сменой с предзаполненным логином
+                const loginUrl = `login.html?club=${club.login}`;
+                window.open(loginUrl, '_blank');
+            }
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            renderClubs();
+            
+            // Обработчик для закрытия модального окна
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

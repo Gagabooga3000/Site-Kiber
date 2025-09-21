@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простой тест кнопок</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Левая колонка -->
+        <div class="left-column">
+            <!-- Управление админами -->
+            <div class="admin-section">
+                <h3>Управление админами</h3>
+                <div class="admin-controls">
+                    <select id="adminSelect" class="input-field">
+                        <option value="">Выберите админа</option>
+                    </select>
+                    <button id="manageAdminsBtn" class="btn btn-secondary">Управление админами</button>
+                </div>
+                <div id="adminManagement" class="admin-management hidden">
+                    <input type="text" id="newAdminName" placeholder="Имя админа" class="input-field">
+                    <button id="addAdminBtn" class="btn btn-success">Добавить админа</button>
+                    <div id="adminList" class="admin-list"></div>
+                </div>
+            </div>
+
+            <!-- Пакеты -->
+            <div class="packages-section">
+                <h3>ПАКЕТЫ</h3>
+                <div class="package-item">
+                    <label>5 часов:</label>
+                    <div class="quantity-controls">
+                        <button class="btn btn-quantity" id="hours5Minus">-</button>
+                        <input type="number" id="hours5Quantity" class="quantity-input" value="0" readonly>
+                        <button class="btn btn-quantity" id="hours5Plus">+</button>
+                    </div>
+                </div>
+                <div class="package-item">
+                    <label>Ночь:</label>
+                    <div class="quantity-controls">
+                        <button class="btn btn-quantity" id="nightMinus">-</button>
+                        <input type="number" id="nightQuantity" class="quantity-input" value="0" readonly>
+                        <button class="btn btn-quantity" id="nightPlus">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simple.js"></script>
+</body>
+</html>
+

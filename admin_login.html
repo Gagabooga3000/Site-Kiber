@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Вход</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .admin-login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .admin-login-header h1 {
+            color: #dc2626;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .admin-login-header p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .admin-badge {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        .admin-login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .admin-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+        }
+        
+        .admin-login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .admin-login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #fecaca;
+            display: none;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.show {
+            display: inline-block;
+        }
+        
+        .back-to-main {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-to-main a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.3s ease;
+        }
+        
+        .back-to-main a:hover {
+            color: #dc2626;
+        }
+        
+        .admin-info {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .admin-info h3 {
+            color: #dc2626;
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .admin-credentials {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .admin-credentials:last-child {
+            border-bottom: none;
+        }
+        
+        .admin-label {
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .admin-value {
+            color: #6b7280;
+            font-family: monospace;
+            background: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-header">
+            <div class="admin-badge">
+                <i class="fas fa-shield-alt"></i> Суперадмин
+            </div>
+            <h1><i class="fas fa-crown"></i> Админ-панель</h1>
+            <p>Управление всеми клубами</p>
+        </div>
+        
+        <div id="errorMessage" class="error-message"></div>
+        
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label for="adminLoginInput">
+                    <i class="fas fa-user-shield"></i> Логин админа
+                </label>
+                <input type="text" id="adminLoginInput" placeholder="Введите логин суперадмина" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="adminPasswordInput">
+                    <i class="fas fa-lock"></i> Пароль админа
+                </label>
+                <input type="password" id="adminPasswordInput" placeholder="Введите пароль суперадмина" required>
+            </div>
+            
+            <button type="submit" class="admin-login-btn" id="adminLoginBtn">
+                <span class="loading" id="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+                <span id="loginText">
+                    <i class="fas fa-sign-in-alt"></i> Войти в админ-панель
+                </span>
+            </button>
+        </form>
+        
+        <div class="back-to-main">
+            <a href="login.html">
+                <i class="fas fa-arrow-left"></i> Обычный вход
+            </a>
+        </div>
+        
+        <div class="admin-info">
+            <h3><i class="fas fa-info-circle"></i> Данные для входа</h3>
+            <div class="admin-credentials">
+                <span class="admin-label">Логин:</span>
+                <span class="admin-value">superadmin</span>
+            </div>
+            <div class="admin-credentials">
+                <span class="admin-label">Пароль:</span>
+                <span class="admin-value">SuperAdmin2024!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Проверка авторизации при загрузке
+        window.addEventListener('load', function() {
+            const isAdminAuthenticated = localStorage.getItem('isAdminAuthenticated');
+            if (isAdminAuthenticated === 'true') {
+                window.location.href = 'admin_dashboard.html';
+            }
+        });
+
+        // Обработка формы входа
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            adminLogin();
+        });
+
+        // Обработка нажатия Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adminLogin();
+            }
+        });
+
+        function adminLogin() {
+            const loginInput = document.getElementById('adminLoginInput');
+            const passwordInput = document.getElementById('adminPasswordInput');
+            const loginBtn = document.getElementById('adminLoginBtn');
+            const loading = document.getElementById('loading');
+            const loginText = document.getElementById('loginText');
+            const errorMessage = document.getElementById('errorMessage');
+
+            const login = loginInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!login || !password) {
+                showError('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            // Показать загрузку
+            loginBtn.disabled = true;
+            loading.classList.add('show');
+            loginText.style.display = 'none';
+
+            // Имитация задержки для UX
+            setTimeout(() => {
+                try {
+                    // Проверка суперадмина
+                    if (login === 'superadmin' && password === 'SuperAdmin2024!') {
+                        // Сохранить данные авторизации
+                        localStorage.setItem('isAdminAuthenticated', 'true');
+                        localStorage.setItem('adminLogin', 'superadmin');
+                        localStorage.setItem('adminRole', 'superadmin');
+
+                        // Перенаправить на админ-панель
+                        window.location.href = 'admin_dashboard.html';
+                    } else {
+                        showError('Неверный логин или пароль');
+                    }
+                } catch (error) {
+                    console.error('Ошибка авторизации:', error);
+                    showError('Произошла ошибка при входе в систему');
+                } finally {
+                    // Скрыть загрузку
+                    loginBtn.disabled = false;
+                    loading.classList.remove('show');
+                    loginText.style.display = 'flex';
+                }
+            }, 500);
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            // Скрыть ошибку через 5 секунд
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+

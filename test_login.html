@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест авторизации</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .credentials {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .result {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a87;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Тест авторизации</h1>
+    
+    <div class="test-section">
+        <h2>Правильные данные для входа:</h2>
+        <div class="credentials">
+            <strong>Тюмень:</strong><br>
+            Логин: <code>tumgol</code><br>
+            Пароль: <code>Tyumen2024!</code>
+        </div>
+        <div class="credentials">
+            <strong>Белгород:</strong><br>
+            Логин: <code>belkost</code><br>
+            Пароль: <code>Belgorod2024!</code>
+        </div>
+        <div class="credentials">
+            <strong>Златоуст:</strong><br>
+            Логин: <code>zlatoust</code><br>
+            Пароль: <code>Zlatoust2024!</code>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Тест API авторизации:</h2>
+        <input type="text" id="testLogin" placeholder="Логин" value="tumgol">
+        <input type="password" id="testPassword" placeholder="Пароль" value="Tyumen2024!">
+        <button onclick="testAPI()">Тест API</button>
+        <div id="apiResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Тест локальной авторизации:</h2>
+        <input type="text" id="localLogin" placeholder="Логин" value="tumgol">
+        <input type="password" id="localPassword" placeholder="Пароль" value="Tyumen2024!">
+        <button onclick="testLocal()">Тест локально</button>
+        <div id="localResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Тест неправильных данных:</h2>
+        <input type="text" id="wrongLogin" placeholder="Логин" value="wrong">
+        <input type="password" id="wrongPassword" placeholder="Пароль" value="wrong">
+        <button onclick="testWrong()">Тест неправильных данных</button>
+        <div id="wrongResult" class="result"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const login = document.getElementById('testLogin').value;
+            const password = document.getElementById('testPassword').value;
+            const result = document.getElementById('apiResult');
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'login',
+                        login: login,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+                result.style.background = data.success ? '#d4edda' : '#f8d7da';
+            } catch (error) {
+                result.textContent = 'Ошибка: ' + error.message;
+                result.style.background = '#f8d7da';
+            }
+        }
+
+        function testLocal() {
+            const login = document.getElementById('localLogin').value;
+            const password = document.getElementById('localPassword').value;
+            const result = document.getElementById('localResult');
+            
+            const users = [
+                { id: 'tyumen', login: 'tumgol', password: 'Tyumen2024!', name: 'Тюмень', role: 'admin' },
+                { id: 'belgorod', login: 'belkost', password: 'Belgorod2024!', name: 'Белгород', role: 'admin' },
+                { id: 'zlatoust', login: 'zlatoust', password: 'Zlatoust2024!', name: 'Златоуст', role: 'admin' }
+            ];
+            
+            const user = users.find(u => u.login === login && u.password === password);
+            
+            if (user) {
+                result.textContent = 'Успех: ' + JSON.stringify(user, null, 2);
+                result.style.background = '#d4edda';
+            } else {
+                result.textContent = 'Неверный логин или пароль';
+                result.style.background = '#f8d7da';
+            }
+        }
+
+        function testWrong() {
+            const login = document.getElementById('wrongLogin').value;
+            const password = document.getElementById('wrongPassword').value;
+            const result = document.getElementById('wrongResult');
+            
+            const users = [
+                { id: 'tyumen', login: 'tumgol', password: 'Tyumen2024!', name: 'Тюмень', role: 'admin' },
+                { id: 'belgorod', login: 'belkost', password: 'Belgorod2024!', name: 'Белгород', role: 'admin' },
+                { id: 'zlatoust', login: 'zlatoust', password: 'Zlatoust2024!', name: 'Златоуст', role: 'admin' }
+            ];
+            
+            const user = users.find(u => u.login === login && u.password === password);
+            
+            if (user) {
+                result.textContent = 'Ошибка: пользователь найден, но не должен был быть';
+                result.style.background = '#f8d7da';
+            } else {
+                result.textContent = 'Правильно: пользователь не найден';
+                result.style.background = '#d4edda';
+            }
+        }
+    </script>
+</body>
+</html>

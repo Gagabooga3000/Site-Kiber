@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система управления сменой</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок с информацией о клубе -->
+        <div class="club-header">
+            <h1><i class="fas fa-building"></i> Система управления сменами</h1>
+            <div class="club-info">
+                <span id="currentClubName">Загрузка...</span>
+                <span id="currentUserLogin" class="user-info"></span>
+            </div>
+        </div>
+        
+        <!-- Левая колонка -->
+        <div class="left-column">
+            <div class="admin-section" style="margin-bottom:12px;display:flex;gap:8px;">
+                <button onclick="window.location.href='journal.html'" class="btn btn-primary btn-large" style="flex:1">Журнал приёмки</button>
+                <button onclick="window.location.href='ledger.html'" class="btn btn-secondary btn-large" style="flex:1">Журнал смен</button>
+            </div>
+            <!-- Управление админами -->
+            <div class="admin-section">
+                <h3>Управление админами</h3>
+                <div class="admin-controls">
+                    <select id="adminSelect" class="input-field">
+                        <option value="">Выберите админа</option>
+                    </select>
+                    <button id="manageAdminsBtn" class="btn btn-secondary">Управление админами</button>
+                </div>
+                <div class="toolbar" style="display:flex; gap:10px; margin-bottom:10px">
+                    <select id="dayPerkSelect" class="input-field" style="flex:1">
+                        <option value="">Напиток на день (1 шт)</option>
+                    </select>
+                    <select id="nightPerkSelect" class="input-field" style="flex:1">
+                        <option value="">Напиток на ночь (1 шт)</option>
+                    </select>
+                </div>
+                <div id="adminManagement" class="admin-management hidden">
+                    <input type="text" id="newAdminName" placeholder="Имя админа" class="input-field">
+                    <button id="addAdminBtn" class="btn btn-success">Добавить админа</button>
+                    <div id="adminList" class="admin-list"></div>
+                </div>
+            </div>
+
+            <!-- Дата и смена -->
+            <div class="date-shift-section">
+                <div class="date-display">
+                    <label>Число:</label>
+                    <input type="text" id="currentDate" class="input-field" readonly>
+                </div>
+                <div class="shift-selection">
+                    <label>Смена:</label>
+                    <select id="shiftSelect" class="input-field">
+                        <option value="day">День</option>
+                        <option value="night">Ночь</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Финансовые итоги -->
+            <div class="financial-section">
+                <h3>Финансы</h3>
+                <div class="financial-inputs">
+                    <div class="input-group">
+                        <label>Наличные:</label>
+                        <input type="number" id="cashInput" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Безнал:</label>
+                        <input type="number" id="cashlessInput" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Юкасса:</label>
+                        <input type="number" id="yookassaInput" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Итог:</label>
+                        <input type="number" id="totalInput" class="input-field" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пакеты -->
+            <div class="packages-section">
+                <h3>ПАКЕТЫ</h3>
+                <div class="package-item">
+                    <label>5 часов:</label>
+                    <div class="quantity-controls">
+                        <button class="btn btn-quantity" id="hours5Minus">-</button>
+                        <input type="number" id="hours5Quantity" class="quantity-input" value="0" readonly>
+                        <button class="btn btn-quantity" id="hours5Plus">+</button>
+                    </div>
+                </div>
+                <div class="package-item">
+                    <label>Ночь:</label>
+                    <div class="quantity-controls">
+                        <button class="btn btn-quantity" id="nightMinus">-</button>
+                        <input type="number" id="nightQuantity" class="quantity-input" value="0" readonly>
+                        <button class="btn btn-quantity" id="nightPlus">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Бар итог -->
+            <div class="bar-total-section">
+                <h3>Бар Итог</h3>
+                <div class="input-group">
+                    <label>Сумма:</label>
+                    <input type="number" id="barTotalInput" class="input-field" readonly>
+                </div>
+            </div>
+        </div>
+
+        <!-- Средняя колонка -->
+        <div class="middle-column">
+            <!-- Бонусы -->
+            <div class="bonuses-section">
+                <h3>Бонусы</h3>
+                <div class="input-group">
+                    <label>Итог бонусов:</label>
+                    <input type="number" id="bonusTotal" class="input-field" readonly>
+                </div>
+                
+                <div class="bonus-form">
+                    <div class="input-group">
+                        <label>Сумма:</label>
+                        <input type="number" id="bonusAmount" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Причина выдачи:</label>
+                        <input type="text" id="bonusReason" class="input-field" placeholder="Причина">
+                    </div>
+                    <div class="input-group">
+                        <label>Никнейм:</label>
+                        <input type="text" id="bonusNickname" class="input-field" placeholder="Никнейм">
+                    </div>
+                    <button id="addBonusBtn" class="btn btn-success">Добавить</button>
+                </div>
+
+                <div class="bonus-list">
+                    <h4>Список бонусов</h4>
+                    <div id="bonusList" class="list-container"></div>
+                </div>
+            </div>
+
+            <!-- Возвраты -->
+            <div class="returns-section">
+                <h3>Возвраты</h3>
+                <div class="input-group">
+                    <label>Итог возвратов:</label>
+                    <input type="number" id="returnTotal" class="input-field" readonly>
+                </div>
+                
+                <div class="return-form">
+                    <div class="input-group">
+                        <label>Нал:</label>
+                        <input type="number" id="returnCash" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Безнал:</label>
+                        <input type="number" id="returnCashless" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Причина выдачи:</label>
+                        <input type="text" id="returnReason" class="input-field" placeholder="Причина">
+                    </div>
+                    <div class="input-group">
+                        <label>Никнейм:</label>
+                        <input type="text" id="returnNickname" class="input-field" placeholder="Никнейм">
+                    </div>
+                    <button id="addReturnBtn" class="btn btn-warning">Добавить</button>
+                </div>
+
+                <div class="return-list">
+                    <h4>Список возвратов</h4>
+                    <div id="returnList" class="list-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="right-column">
+            <!-- Бар -->
+            <div class="bar-section">
+                <h3>Бар</h3>
+                <div class="bar-totals">
+                    <div class="input-group">
+                        <label>Итог нал:</label>
+                        <input type="number" id="barCashTotal" class="input-field" readonly>
+                    </div>
+                    <div class="input-group">
+                        <label>Итог безнал:</label>
+                        <input type="number" id="barCashlessTotal" class="input-field" readonly>
+                    </div>
+                    <div class="input-group">
+                        <label>Общий итог:</label>
+                        <input type="number" id="barGrandTotal" class="input-field" readonly>
+                    </div>
+                </div>
+
+                <button id="addItemBtn" class="btn btn-primary">Добавить товар</button>
+
+                <div class="items-list">
+                    <h4>Товары</h4>
+                    <div id="itemsList" class="list-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Нижняя панель -->
+    <div class="bottom-panel">
+        <button id="generateReportBtn" class="btn btn-success btn-large">Отчёт</button>
+        <button id="closeShiftBtn" class="btn btn-secondary btn-large">Закрыть смену</button>
+        <button onclick="logout()" class="btn btn-danger btn-large">
+            <i class="fas fa-sign-out-alt"></i> Выйти
+        </button>
+    </div>
+
+    <!-- Модальное окно для добавления товара -->
+    <div id="addItemModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Добавить товар</h3>
+            <div class="input-group">
+                <label>Название:</label>
+                <input type="text" id="itemName" class="input-field" placeholder="Название товара">
+            </div>
+            <div class="input-group">
+                <label>Цена:</label>
+                <input type="number" id="itemPrice" class="input-field" placeholder="0">
+            </div>
+            <div class="modal-buttons">
+                <button id="saveItemBtn" class="btn btn-success">Сохранить</button>
+                <button id="cancelItemBtn" class="btn btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Модалка закрытия смены / запись в журнал смен -->
+    <div id="closeShiftModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Закрытие смены</h3>
+            <div class="input-group">
+                <label>Дата и день недели</label>
+                <input id="ledgerDateInfo" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Смена</label>
+                <input id="ledgerShift" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Админ</label>
+                <input id="ledgerAdmin" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>На начало смены</label>
+                <input id="ledgerStart" type="number" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Выручка нал</label>
+                <input id="ledgerCashRevenue" type="number" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Инкасс (если был)</label>
+                <input id="ledgerEncash" type="number" class="input-field" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>На конец смены</label>
+                <input id="ledgerEnd" type="number" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Факт (вносит админ)</label>
+                <input id="ledgerFact" type="number" class="input-field" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Итог (авто)</label>
+                <input id="ledgerResult" type="number" class="input-field" readonly>
+            </div>
+            <div class="input-group">
+                <label>Комментарий</label>
+                <input id="ledgerComment" type="text" class="input-field" placeholder="Нестыковки, примечания">
+            </div>
+            <div class="modal-buttons">
+                <button id="saveLedgerBtn" class="btn btn-success">Сохранить</button>
+                <button id="cancelLedgerBtn" class="btn btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

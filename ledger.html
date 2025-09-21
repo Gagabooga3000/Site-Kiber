@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал приёмки смен</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .ledger-container{max-width:1400px;margin:0 auto;padding:20px}
+        .header-section{background:linear-gradient(135deg,#8B5CF6,#7C3AED);border-radius:12px;padding:24px;margin-bottom:24px;color:white}
+        .header-section h1{font-size:28px;font-weight:700;margin:0;display:flex;align-items:center;gap:12px}
+        .header-section .subtitle{opacity:0.9;margin-top:8px;font-size:16px}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+        .stat-card{background:#121417;border-radius:12px;padding:20px;border:1px solid #2A2F39;text-align:center}
+        .stat-card .icon{font-size:24px;margin-bottom:8px;color:#8B5CF6}
+        .stat-card .value{font-size:24px;font-weight:700;color:#E5E7EB;margin:4px 0}
+        .stat-card .label{font-size:14px;color:#9AA4B2;text-transform:uppercase;letter-spacing:0.5px}
+        .filters-section{background:#121417;border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid #2A2F39}
+        .filters-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+        .filter-group{display:flex;flex-direction:column;gap:6px}
+        .filter-group label{font-size:12px;color:#9AA4B2;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+        .quick-filters{display:flex;gap:8px;flex-wrap:wrap}
+        .quick-filter-btn{padding:8px 16px;border-radius:20px;border:1px solid #2A2F39;background:#0F1216;color:#E5E7EB;font-size:13px;cursor:pointer;transition:all 0.2s}
+        .quick-filter-btn:hover{background:#1A1D23;border-color:#8B5CF6}
+        .quick-filter-btn.active{background:#8B5CF6;border-color:#8B5CF6;color:white}
+        .table-container{background:#121417;border-radius:12px;overflow:hidden;border:1px solid #2A2F39}
+        .table{width:100%;border-collapse:separate;border-spacing:0}
+        .table thead{background:#0F1216}
+        .table thead th{font-weight:600;text-align:left;color:#C9D1D9;padding:16px 12px;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #2A2F39}
+        .table tbody tr{background:#121417;border-bottom:1px solid #1A1D23;transition:background 0.2s}
+        .table tbody tr:hover{background:#1A1D23}
+        .table tbody td{padding:12px;color:#E5E7EB;font-size:14px}
+        .status-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;font-size:12px;font-weight:500}
+        .status-ok{background:rgba(34,197,94,0.1);color:#22C55E;border:1px solid rgba(34,197,94,0.2)}
+        .status-warning{background:rgba(255,176,32,0.1);color:#FFB020;border:1px solid rgba(255,176,32,0.2)}
+        .status-error{background:rgba(239,68,68,0.1);color:#EF4444;border:1px solid rgba(239,68,68,0.2)}
+        .action-buttons{display:flex;gap:6px}
+        .btn-icon{padding:8px;border-radius:8px;border:1px solid #2A2F39;background:#0F1216;color:#E5E7EB;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;width:36px;height:36px}
+        .btn-icon:hover{background:#1A1D23;border-color:#8B5CF6}
+        .btn-icon.danger:hover{background:#EF4444;border-color:#EF4444;color:white}
+        .input-inline{width:100%;padding:6px 8px;border:1px solid #2A2F39;border-radius:6px;background:#0F1216;color:#E5E7EB;font-size:13px}
+        .input-inline:focus{outline:none;border-color:#8B5CF6;box-shadow:0 0 0 2px rgba(139,92,246,0.1)}
+        .empty-state{text-align:center;padding:60px 20px;color:#9AA4B2}
+        .empty-state i{font-size:48px;margin-bottom:16px;opacity:0.5}
+        .empty-state h3{font-size:18px;margin-bottom:8px;color:#C9D1D9}
+        .empty-state p{font-size:14px;line-height:1.5}
+        .back-btn{transition:all 0.2s ease;cursor:pointer}
+        .back-btn:hover{background:rgba(255,255,255,0.2) !important;border-color:rgba(255,255,255,0.3) !important;transform:translateX(-2px)}
+        @media (max-width: 768px) {
+            .filters-row{flex-direction:column;align-items:stretch}
+            .quick-filters{justify-content:center}
+            .table-container{overflow-x:auto}
+            .table{min-width:800px}
+            .action-buttons{flex-direction:column}
+        }
+    </style>
+</head>
+<body>
+    <div class="ledger-container">
+        <!-- Заголовок -->
+        <div class="header-section">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary back-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white;">
+                    <i class="fas fa-arrow-left"></i> Назад
+                </button>
+                <h1 style="margin: 0;"><i class="fas fa-clipboard-list"></i> Журнал приёмки смен</h1>
+            </div>
+            <div class="subtitle">Управление сменами и финансовой отчётностью</div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-cash-register"></i></div>
+                <div class="value" id="sumCash">0 ₽</div>
+                <div class="label">Наличные</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-truck"></i></div>
+                <div class="value" id="sumEncash">0 ₽</div>
+                <div class="label">Инкассация</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-calculator"></i></div>
+                <div class="value" id="sumResult">0 ₽</div>
+                <div class="label">Итоговый результат</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="value" id="totalShifts">0</div>
+                <div class="label">Всего смен</div>
+            </div>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters-section">
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Администратор</label>
+                    <input id="fAdmin" class="input-field" placeholder="Поиск по имени" style="width:200px">
+                </div>
+                <div class="filter-group">
+                    <label>Смена</label>
+                    <select id="fShift" class="input-field" style="width:140px">
+                        <option value="">Все смены</option>
+                        <option value="День">День</option>
+                        <option value="Ночь">Ночь</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>С даты</label>
+                    <input id="fFrom" type="date" class="input-field" style="width:160px">
+                </div>
+                <div class="filter-group">
+                    <label>По дату</label>
+                    <input id="fTo" type="date" class="input-field" style="width:160px">
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button id="clearLedgerFilters" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Сброс
+                    </button>
+                </div>
+            </div>
+            <div class="quick-filters">
+                <button id="presetToday" class="quick-filter-btn">
+                    <i class="fas fa-calendar-day"></i> Сегодня
+                </button>
+                <button id="presetYesterday" class="quick-filter-btn">
+                    <i class="fas fa-calendar-minus"></i> Вчера
+                </button>
+                <button id="presetWeek" class="quick-filter-btn">
+                    <i class="fas fa-calendar-week"></i> Неделя
+                </button>
+                <button id="presetMonth" class="quick-filter-btn">
+                    <i class="fas fa-calendar-alt"></i> Месяц
+                </button>
+            </div>
+        </div>
+
+        <!-- Действия -->
+        <div class="filters-section">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <a class="btn btn-secondary" href="index.html">
+                    <i class="fas fa-arrow-left"></i> Назад
+                </a>
+                <button id="exportLedger" class="btn btn-primary">
+                    <i class="fas fa-file-csv"></i> Экспорт CSV
+                </button>
+                <button id="exportXlsx" class="btn btn-primary">
+                    <i class="fas fa-file-excel"></i> Экспорт Excel
+                </button>
+                <button id="printPdf" class="btn btn-secondary">
+                    <i class="fas fa-print"></i> Печать
+                </button>
+            </div>
+        </div>
+
+        <!-- Таблица -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-calendar"></i> Дата</th>
+                        <th><i class="fas fa-clock"></i> Смена</th>
+                        <th><i class="fas fa-user"></i> Админ</th>
+                        <th><i class="fas fa-play"></i> Начало</th>
+                        <th><i class="fas fa-coins"></i> Выручка</th>
+                        <th><i class="fas fa-stop"></i> Конец</th>
+                        <th><i class="fas fa-check-circle"></i> Факт</th>
+                        <th><i class="fas fa-truck"></i> Инкасс</th>
+                        <th><i class="fas fa-calculator"></i> Результат</th>
+                        <th><i class="fas fa-cogs"></i> Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="ledgerBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const LEDGER_KEY = 'shiftLedgerV1';
+        let ledger = [];
+        document.addEventListener('DOMContentLoaded', ()=>{
+            // Проверяем авторизацию клуба
+            checkClubAuthorization();
+            
+            load(); render();
+            document.getElementById('exportLedger').addEventListener('click', exportCsv);
+            document.getElementById('exportXlsx').addEventListener('click', exportXlsx);
+            document.getElementById('printPdf').addEventListener('click', printPdf);
+            ['fAdmin','fShift','fFrom','fTo'].forEach(id=> document.getElementById(id).addEventListener('input', render));
+            document.getElementById('clearLedgerFilters').addEventListener('click', ()=>{['fAdmin','fShift','fFrom','fTo'].forEach(id=>document.getElementById(id).value=''); render();});
+            document.getElementById('presetToday').addEventListener('click', ()=>preset('today'));
+            document.getElementById('presetYesterday').addEventListener('click', ()=>preset('yesterday'));
+            document.getElementById('presetWeek').addEventListener('click', ()=>preset('week'));
+            document.getElementById('presetMonth').addEventListener('click', ()=>preset('month'));
+            
+            // Автосохранение
+            setupLedgerAutoSave();
+        });
+        function load(){ try{ ledger = JSON.parse(localStorage.getItem(LEDGER_KEY))||[] }catch{ ledger=[] } }
+        function save(){ localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger)); }
+        function render(){
+            const tbody = document.getElementById('ledgerBody');
+            tbody.innerHTML='';
+            let data = ledger.slice();
+            const fAdmin = (document.getElementById('fAdmin')?.value||'').toLowerCase();
+            const fShift = (document.getElementById('fShift')?.value||'');
+            const fFrom = document.getElementById('fFrom')?.value||'';
+            const fTo = document.getElementById('fTo')?.value||'';
+            if (fAdmin) data = data.filter(r=> (r.admin||'').toLowerCase().includes(fAdmin));
+            if (fShift) data = data.filter(r=> r.shift===fShift);
+            if (fFrom) data = data.filter(r=> r.date>=fFrom);
+            if (fTo) data = data.filter(r=> r.date<=fTo);
+            data.sort((a,b)=> a.date<b.date?1:-1);
+
+            let sumCash=0,sumEncash=0,sumResult=0;
+            
+            if(data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>Нет данных</h3>
+                            <p>Записи не найдены. Попробуйте изменить фильтры или добавьте новую смену.</p>
+                        </td>
+                    </tr>`;
+            } else {
+                data.forEach(r=>{
+                    const tr = document.createElement('tr');
+                    const diff = (Number(r.fact||0) - Number(r.end||0));
+                    const diffClass = Math.abs(diff) > 0.009 ? 'status-warning' : 'status-ok';
+                    const diffIcon = Math.abs(diff) > 0.009 ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle';
+                    
+                    tr.innerHTML = `
+                        <td>
+                            <div style="font-weight:500">${r.date}</div>
+                            <div style="font-size:12px;color:#9AA4B2">${r.weekday}</div>
+                        </td>
+                        <td>
+                            <span class="status-indicator ${r.shift === 'День' ? 'status-ok' : 'status-warning'}">
+                                <i class="fas ${r.shift === 'День' ? 'fa-sun' : 'fa-moon'}"></i>
+                                ${r.shift}
+                            </span>
+                        </td>
+                        <td><input data-id="${r.id}" data-field="admin" class="input-inline" value="${r.admin||''}" placeholder="Имя админа"></td>
+                        <td><input data-id="${r.id}" data-field="start" class="input-inline" type="number" value="${num(r.start)}" placeholder="0"></td>
+                        <td><input data-id="${r.id}" data-field="cashRevenue" class="input-inline" type="number" value="${num(r.cashRevenue)}" placeholder="0"></td>
+                        <td><input data-id="${r.id}" data-field="end" class="input-inline" type="number" value="${num(r.end)}" placeholder="0"></td>
+                        <td><input data-id="${r.id}" data-field="fact" class="input-inline" type="number" value="${num(r.fact||0)}" placeholder="0"></td>
+                        <td><input data-id="${r.id}" data-field="encash" class="input-inline" type="number" value="${num(r.encash||0)}" placeholder="0"></td>
+                        <td>
+                            <span class="status-indicator ${diffClass}">
+                                <i class="${diffIcon}"></i>
+                                ${num(r.result)} ₽
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" data-edit-id="${r.id}" title="Пересчитать">
+                                    <i class="fas fa-calculator"></i>
+                                </button>
+                                <button class="btn-icon danger" data-del-id="${r.id}" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>`;
+                    tbody.appendChild(tr);
+                    sumCash += Number(r.cashRevenue)||0;
+                    sumEncash += Number(r.encash)||0;
+                    sumResult += Number(r.result)||0;
+                });
+            }
+            
+            // Обновляем статистику
+            document.getElementById('sumCash').textContent = `${num(sumCash)} ₽`;
+            document.getElementById('sumEncash').textContent = `${num(sumEncash)} ₽`;
+            document.getElementById('sumResult').textContent = `${num(sumResult)} ₽`;
+            document.getElementById('totalShifts').textContent = data.length;
+
+            // Inline edit handlers
+            tbody.querySelectorAll('input[data-id]').forEach(inp=>{
+                inp.addEventListener('change', ()=>{
+                    const id = Number(inp.getAttribute('data-id'));
+                    const field = inp.getAttribute('data-field');
+                    const rec = ledger.find(x=>x.id===id); if(!rec) return;
+                    const oldVal = rec[field];
+                    let val = inp.type==='number' ? Number(inp.value) : inp.value;
+                    if(['start','cashRevenue','end','fact','encash'].includes(field)) val = Number(val);
+                    rec.history = rec.history || [];
+                    rec.history.push({ts:Date.now(), field, from:oldVal, to:val});
+                    rec[field] = val;
+                    const end = (Number(rec.start)||0) + (Number(rec.cashRevenue)||0) - (Number(rec.encash)||0);
+                    rec.end = Number(rec.end)||end; // если руками изменён — не трогаем, иначе пересчитаем
+                    rec.result = (Number(rec.fact)||0) - (Number(rec.end)||end);
+                    save(); render();
+                });
+            });
+            tbody.querySelectorAll('button[data-edit-id]').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    const id = Number(btn.getAttribute('data-edit-id'));
+                    const rec = ledger.find(x=>x.id===id); if(!rec) return;
+                    const end = (Number(rec.start)||0) + (Number(rec.cashRevenue)||0) - (Number(rec.encash)||0);
+                    rec.end = end; rec.result = (Number(rec.fact)||0) - end; save(); render();
+                });
+            });
+            tbody.querySelectorAll('button[data-del-id]').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    const id = Number(btn.getAttribute('data-del-id'));
+                    if(!confirm('Удалить запись?')) return;
+                    ledger = ledger.filter(x=>x.id!==id); save(); render();
+                });
+            });
+        }
+        function preset(type){
+            const today = new Date();
+            const toISO = d=> d.toISOString().slice(0,10);
+            if(type==='today'){
+                document.getElementById('fFrom').value = toISO(today);
+                document.getElementById('fTo').value = toISO(today);
+            } else if(type==='yesterday'){
+                const y = new Date(today); y.setDate(y.getDate()-1);
+                document.getElementById('fFrom').value = toISO(y);
+                document.getElementById('fTo').value = toISO(y);
+            } else if(type==='week'){
+                const w = new Date(today); w.setDate(w.getDate()-6);
+                document.getElementById('fFrom').value = toISO(w);
+                document.getElementById('fTo').value = toISO(today);
+            } else if(type==='month'){
+                const m = new Date(today); m.setDate(1);
+                document.getElementById('fFrom').value = toISO(m);
+                document.getElementById('fTo').value = toISO(today);
+            }
+            render();
+        }
+        function num(v){ return Math.round(Number(v)); }
+        function exportCsv(){
+            const header = ['Дата','День недели','Смена','Админ','Начало смены','Выручка наличными','Конец смены','Фактически','Инкассация','Результат'];
+            const rows = ledger.map(r=>[r.date,r.weekday,r.shift,r.admin,num(r.start),num(r.cashRevenue),num(r.end),num(r.fact||0),num(r.encash||0),num(r.result)]);
+            const csv = [header.join(','), ...rows.map(a=>a.join(','))].join('\n');
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='journal_priemki.csv'; a.click(); URL.revokeObjectURL(url);
+        }
+        function exportXlsx(){
+            // простой XLSX через таблицу HTML и data URI (офлайн, без либ)
+            const table = document.querySelector('.table').outerHTML;
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>${table}</body></html>`;
+            const blob = new Blob([html], {type:'application/vnd.ms-excel'});
+            const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='journal_priemki.xls'; a.click(); URL.revokeObjectURL(url);
+        }
+        function printPdf(){
+            const w = window.open('', '_blank');
+            const style = `
+                <style>
+                body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#111}
+                h1{margin:0 0 10px 0;font-size:20px;color:#333}
+                table{width:100%;border-collapse:collapse;margin-top:20px}
+                th,td{border:1px solid #ccc;padding:8px 10px;font-size:12px;text-align:left}
+                thead{background:#f8f9fa}
+                .status-indicator{display:none}
+                .action-buttons{display:none}
+                input{background:transparent;border:none;padding:0;font-size:12px}
+                </style>`;
+            const header = `<h1>Журнал приёмки смен</h1><div style="color:#666;font-size:14px">${new Date().toLocaleString('ru-RU')}</div><br/>`;
+            const table = document.querySelector('.table').outerHTML;
+            w.document.write(`<html><head><meta charset="UTF-8">${style}</head><body>${header}${table}</body></html>`);
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        // Автосохранение для журнала смен
+        function setupLedgerAutoSave() {
+            // Автосохранение каждые 30 секунд
+            setInterval(ledgerAutoSave, 30000);
+            
+            // Сохранение при изменении данных
+            setupLedgerAutoSaveOnChange();
+            
+            // Сохранение при закрытии страницы
+            window.addEventListener('beforeunload', function(e) {
+                ledgerAutoSave();
+                console.log('Данные журнала смен сохранены при закрытии страницы');
+            });
+            
+            // Сохранение при потере фокуса
+            window.addEventListener('blur', function() {
+                ledgerAutoSave();
+                console.log('Данные журнала смен сохранены при потере фокуса');
+            });
+        }
+
+        function ledgerAutoSave() {
+            try {
+                save();
+                console.log('Автосохранение журнала смен выполнено:', new Date().toLocaleTimeString());
+                
+                // Показываем индикатор автосохранения
+                showLedgerAutoSaveIndicator();
+            } catch (error) {
+                console.error('Ошибка автосохранения журнала смен:', error);
+            }
+        }
+
+        function setupLedgerAutoSaveOnChange() {
+            // Сохранение при изменении полей ввода
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"]');
+            inputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    setTimeout(ledgerAutoSave, 1000); // Сохраняем через секунду после изменения
+                });
+            });
+        }
+
+        function showLedgerAutoSaveIndicator() {
+            // Создаем или обновляем индикатор автосохранения
+            let indicator = document.getElementById('ledgerAutoSaveIndicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'ledgerAutoSaveIndicator';
+                indicator.style.cssText = `
+                    position: fixed;
+                    top: 10px;
+                    left: 10px;
+                    background: #22C55E;
+                    color: white;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    z-index: 10000;
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                `;
+                document.body.appendChild(indicator);
+            }
+            
+            indicator.textContent = `✓ Журнал смен сохранён: ${new Date().toLocaleTimeString()}`;
+            indicator.style.opacity = '1';
+            
+            // Скрываем через 3 секунды
+            setTimeout(() => {
+                if (indicator) {
+                    indicator.style.opacity = '0';
+                }
+            }, 3000);
+        }
+
+        // Проверка авторизации клуба
+        function checkClubAuthorization() {
+            const isAuthenticated = localStorage.getItem('isAuthenticated');
+            const currentClubKey = localStorage.getItem('currentClub');
+            const clubName = localStorage.getItem('clubName');
+            const userLogin = localStorage.getItem('userLogin');
+            
+            if (isAuthenticated !== 'true' || !currentClubKey || !clubName || !userLogin) {
+                // Если нет авторизации, перенаправляем на страницу входа
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('Авторизован пользователь:', userLogin, 'клуб:', clubName);
+        }
+    </script>
+</body>
+</html>
+
